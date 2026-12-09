@@ -313,6 +313,14 @@ body::after {
 .learned-quiz-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .browse-item .btn-speak-sm { background: none; border: none; cursor: pointer; font-size: 1rem; padding: 2px 4px; transition: transform 0.15s; }
 .browse-item .btn-speak-sm:hover { transform: scale(1.2); }
+.learned-bulk-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.learned-bulk-bar .lb-select-all { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text2); cursor: pointer; user-select: none; }
+.learned-bulk-bar .lb-spacer { flex: 1; }
+.learned-bulk-bar .btn-unlearn:disabled { opacity: 0.4; cursor: not-allowed; }
+.learned-bulk-bar .lb-danger { background: var(--red); color: #fff; }
+.learned-bulk-bar .lb-danger:hover { opacity: 0.9; background: var(--red); }
+.browse-item .bi-check { width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; accent-color: var(--red); }
+.browse-item.selected { outline: 1.5px solid var(--red); }
 
 /* Auto Slideshow */
 .learned-slideshow-btn { display: block; width: 100%; padding: 11px; border: 2px solid var(--accent2); border-radius: 12px; background: transparent; color: var(--accent2); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
@@ -1208,6 +1216,12 @@ body::after {
   <button class="learned-quiz-btn" id="learnedQuizBtn" onclick="startLearnedQuiz()">🧠 Quiz ôn tập từ đã học</button>
   <button class="learned-slideshow-btn" id="learnedSlideshowBtn" onclick="startLearnedSlideshow()">▶ Slideshow tự động tất cả từ</button>
   <div class="browse-search"><input type="text" id="learnedSearch" placeholder="Tìm trong danh sách đã học..." oninput="filterLearned()"></div>
+  <div class="learned-bulk-bar">
+    <label class="lb-select-all"><input type="checkbox" id="learnedSelectAll" onchange="toggleSelectAllLearned(this.checked)"> Chọn tất cả</label>
+    <span class="lb-spacer"></span>
+    <button class="btn-unlearn" id="learnedDeleteSelectedBtn" onclick="deleteSelectedLearned()" disabled>🗑 Xóa đã chọn (0)</button>
+    <button class="btn-unlearn lb-danger" id="learnedDeleteAllBtn" onclick="deleteAllLearned()">🗑 Xóa tất cả</button>
+  </div>
   <div class="browse-count" id="learnedCount"></div>
   <div class="browse-list" id="learnedList"></div>
   <div class="data-actions" style="margin-top:12px;">
@@ -2199,7 +2213,57 @@ function filterLearned() {
   if(q) pool = pool.filter(w=>w.word.toLowerCase().includes(q)||(w.romanization||'').toLowerCase().includes(q)||(w.meaning_vi||'').toLowerCase().includes(q));
   pool.sort((a,b)=>(b.learnedAt||'').localeCompare(a.learnedAt||'')); // newest first
   document.getElementById('learnedCount').textContent=`${pool.length} từ`;
+  learnedVisible = pool.map(w=>w.word);
   renderLearnedList(pool);
+  updateLearnedBulkBar();
+}
+let learnedSelected = new Set();
+let learnedVisible = [];
+function toggleLearnedSelect(word, checked) {
+  if(checked) learnedSelected.add(word); else learnedSelected.delete(word);
+  const el = document.querySelector(`#learnedList .browse-item[data-word="${CSS.escape(word)}"]`);
+  if(el) el.classList.toggle('selected', checked);
+  updateLearnedBulkBar();
+}
+function toggleSelectAllLearned(checked) {
+  learnedVisible.forEach(w=>{ if(checked) learnedSelected.add(w); else learnedSelected.delete(w); });
+  document.querySelectorAll('#learnedList .browse-item').forEach(el=>{
+    el.classList.toggle('selected', checked);
+    const cb = el.querySelector('.bi-check'); if(cb) cb.checked = checked;
+  });
+  updateLearnedBulkBar();
+}
+function updateLearnedBulkBar() {
+  // drop selections for words no longer in the list
+  learnedSelected.forEach(w=>{ if(!isLearned(w)) learnedSelected.delete(w); });
+  const n = learnedSelected.size;
+  const delSel = document.getElementById('learnedDeleteSelectedBtn');
+  delSel.textContent = `🗑 Xóa đã chọn (${n})`;
+  delSel.disabled = n===0;
+  document.getElementById('learnedDeleteAllBtn').disabled = learnedWords.length===0;
+  const all = document.getElementById('learnedSelectAll');
+  const selVisible = learnedVisible.filter(w=>learnedSelected.has(w)).length;
+  all.checked = learnedVisible.length>0 && selVisible===learnedVisible.length;
+  all.indeterminate = selVisible>0 && selVisible<learnedVisible.length;
+  all.disabled = learnedVisible.length===0;
+}
+function deleteSelectedLearned() {
+  const n = learnedSelected.size;
+  if(!n) return;
+  if(!confirm(`Xóa ${n} từ đã chọn khỏi danh sách đã học?`)) return;
+  learnedWords = learnedWords.filter(w=>!learnedSelected.has(w.word));
+  learnedSelected.clear();
+  saveLearnedWords(); showToast(`Đã xóa ${n} từ khỏi danh sách học`);
+  showLearnedPanel();
+}
+function deleteAllLearned() {
+  const n = learnedWords.length;
+  if(!n) return;
+  if(!confirm(`Xóa TẤT CẢ ${n} từ đã học? Hành động này không thể hoàn tác (nên Xuất danh sách trước).`)) return;
+  learnedWords = [];
+  learnedSelected.clear();
+  saveLearnedWords(); showToast(`Đã xóa tất cả ${n} từ`);
+  showLearnedPanel();
 }
 function renderLearnedList(words) {
   const c=document.getElementById('learnedList');
@@ -2213,8 +2277,11 @@ function renderLearnedList(words) {
     else if(srs.level<=4){srsLabel='Ôn';srsClass='srs-review';}
     else{srsLabel='Thuộc';srsClass='srs-known';}
     const dateStr = w.learnedAt ? new Date(w.learnedAt).toLocaleDateString('vi') : '';
-    h+=`<div class="browse-item">
+    const esc = w.word.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    const sel = learnedSelected.has(w.word);
+    h+=`<div class="browse-item${sel?' selected':''}" data-word="${w.word.replace(/"/g,'&quot;')}">
       <div class="bi-left">
+        <input type="checkbox" class="bi-check" ${sel?'checked':''} onchange="toggleLearnedSelect('${esc}', this.checked)">
         <span class="bi-word">${w.word}</span>
         <span class="bi-rom">${w.romanization||''}</span>
         <span class="bi-meaning">${w.meaning_vi||''}</span>
