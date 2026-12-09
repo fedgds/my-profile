@@ -1459,9 +1459,31 @@ function saveDailyBest(score) { const b=getDailyBest(); const k=todayKey(); if (
 // ===== TTS =====
 const JAMO_SPEAK = {'ㄱ':'기역','ㄴ':'니은','ㄷ':'디귿','ㄹ':'리을','ㅁ':'미음','ㅂ':'비읍','ㅅ':'시옷','ㅇ':'이응','ㅈ':'지읒','ㅊ':'치읓','ㅋ':'키읔','ㅌ':'티읕','ㅍ':'피읖','ㅎ':'히읗','ㄲ':'쌍기역','ㄸ':'쌍디귿','ㅃ':'쌍비읍','ㅆ':'쌍시옷','ㅉ':'쌍지읒','ㅏ':'아','ㅑ':'야','ㅓ':'어','ㅕ':'여','ㅗ':'오','ㅛ':'요','ㅜ':'우','ㅠ':'유','ㅡ':'으','ㅣ':'이','ㅐ':'애','ㅒ':'얘','ㅔ':'에','ㅖ':'예','ㅘ':'와','ㅙ':'왜','ㅚ':'외','ㅝ':'워','ㅞ':'웨','ㅟ':'위','ㅢ':'의'};
 let koVoice=null;
-function loadKV() { const v=speechSynthesis.getVoices(); koVoice=v.find(x=>x.lang==='ko-KR')||v.find(x=>x.lang.startsWith('ko'))||null; }
+// Multiple "speakers": every Korean voice the device has × a few pitch/rate variants,
+// rotated in shuffled order so each listen sounds like a different person.
+let koSpeakers=[], koSpeakerQueue=[], lastSpeakerKey='';
+const SPEAKER_VARIANTS=[{pitch:1.0,rate:0.85},{pitch:0.75,rate:0.82},{pitch:1.3,rate:0.88},{pitch:0.9,rate:0.8},{pitch:1.15,rate:0.9}];
+function loadKV() {
+  const v=speechSynthesis.getVoices();
+  const ko=v.filter(x=>(x.lang||'').toLowerCase().replace('_','-').startsWith('ko'));
+  koVoice=ko.find(x=>x.lang==='ko-KR')||ko[0]||null;
+  const voices=ko.length?ko:[null];
+  // More real voices → fewer pitch tweaks needed per voice
+  const variants=voices.length>=3?SPEAKER_VARIANTS.slice(0,2):SPEAKER_VARIANTS;
+  koSpeakers=[];
+  voices.forEach(voice=>variants.forEach(p=>koSpeakers.push({voice,...p,key:(voice?voice.name:'default')+'|'+p.pitch})));
+  koSpeakerQueue=[];
+}
+function nextSpeaker() {
+  if(!koSpeakers.length) loadKV();
+  if(!koSpeakerQueue.length){
+    koSpeakerQueue=[...koSpeakers].sort(()=>Math.random()-0.5);
+    if(koSpeakerQueue.length>1&&koSpeakerQueue[0].key===lastSpeakerKey) koSpeakerQueue.push(koSpeakerQueue.shift());
+  }
+  const s=koSpeakerQueue.shift(); lastSpeakerKey=s.key; return s;
+}
 speechSynthesis.onvoiceschanged=loadKV; loadKV();
-function speak(t) { speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(JAMO_SPEAK[t]||t); u.lang='ko-KR'; u.rate=0.85; if(koVoice) u.voice=koVoice; const b=document.getElementById('soundBtn'); if(b){b.classList.add('speaking'); u.onend=()=>b.classList.remove('speaking'); u.onerror=()=>b.classList.remove('speaking');} speechSynthesis.speak(u); }
+function speak(t) { speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(JAMO_SPEAK[t]||t); u.lang='ko-KR'; const sp=nextSpeaker(); u.rate=sp.rate; u.pitch=sp.pitch; if(sp.voice) u.voice=sp.voice; const b=document.getElementById('soundBtn'); if(b) b.title=`Giọng: ${sp.voice?sp.voice.name:'mặc định'} · cao độ ${sp.pitch}`; if(b){b.classList.add('speaking'); u.onend=()=>b.classList.remove('speaking'); u.onerror=()=>b.classList.remove('speaking');} speechSynthesis.speak(u); }
 function speakCurrent() { if(!currentItem) return; speak(currentItem.char||currentItem.word); }
 
 // ===== VOCAB =====
