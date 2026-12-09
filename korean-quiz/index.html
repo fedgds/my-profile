@@ -316,6 +316,35 @@ body::after {
 .learned-bulk-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
 .learned-bulk-bar .lb-select-all { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text2); cursor: pointer; user-select: none; }
 .learned-bulk-bar .lb-spacer { flex: 1; }
+.learned-bulk-bar input[type=checkbox] { width: auto; }
+/* Grammar */
+.panel.grammar-panel { max-width: 640px; }
+.gr-filters { display: flex; gap: 8px; margin-bottom: 10px; }
+.gr-filters select { flex: 1; min-width: 0; }
+.gr-quiz-modes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+.gr-list { max-height: 480px; }
+.gr-item { background: var(--card2); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; display: grid; gap: 4px; font-size: 0.85rem; }
+.gr-item .gr-head { display: flex; gap: 8px; align-items: flex-start; }
+.gr-item .gr-pat { font-weight: 700; font-size: 1rem; color: var(--text); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gr-chip { font-size: 0.66rem; padding: 2px 7px; border-radius: 8px; white-space: nowrap; background: var(--border); color: var(--text2); }
+.gr-chip.b2 { background: #00b89433; color: var(--green); } .gr-chip.b3 { background: #fdcb6e33; color: var(--yellow); } .gr-chip.b4 { background: #0984e333; color: #74b9ff; }
+.gr-item .gr-mean { color: var(--accent2); }
+.gr-item .gr-ex { font-size: 0.95rem; color: var(--text); }
+.gr-item .gr-vi { color: var(--text2); font-size: 0.8rem; }
+.gr-mark { color: var(--accent1); font-weight: 700; border-bottom: 2px solid var(--accent1); }
+.gr-blank { display: inline-block; min-width: 3em; border-bottom: 2px solid var(--accent1); color: var(--accent1); text-align: center; }
+.gr-speak { background: none; border: none; cursor: pointer; font-size: 0.95rem; padding: 0 2px; }
+.gr-q-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; gap: 8px; }
+.gr-progress { height: 6px; border-radius: 4px; background: var(--card2); overflow: hidden; margin-bottom: 14px; }
+.gr-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); transition: width 0.25s; }
+.gr-q-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 4px; }
+.gr-q-main { font-size: 1.15rem; font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
+.gr-q-sub { font-size: 0.82rem; color: var(--text2); margin-bottom: 14px; }
+.gr-opts { display: grid; gap: 8px; }
+.gr-opts .option-btn { text-align: left; padding: 11px 12px; font-size: 0.9rem; }
+.gr-feedback { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--card2); font-size: 0.85rem; display: grid; gap: 4px; }
+.gr-feedback.ok { border-left: 4px solid var(--green); } .gr-feedback.no { border-left: 4px solid var(--red); }
+.gr-score { font-size: 2.6rem; font-weight: 700; text-align: center; margin: 10px 0; }
 .learned-bulk-bar .btn-unlearn:disabled { opacity: 0.4; cursor: not-allowed; }
 .learned-bulk-bar .lb-danger { background: var(--red); color: #fff; }
 .learned-bulk-bar .lb-danger:hover { opacity: 0.9; background: var(--red); }
@@ -1231,6 +1260,23 @@ body::after {
   </div>
 </div>
 
+<!-- Grammar (Seoul 2A–4B) -->
+<div class="panel grammar-panel" id="grammarPanel">
+  <div id="grammarListView">
+    <h2 style="color:var(--accent1);">📘 Ngữ pháp Seoul 2A–4B</h2>
+    <div class="gr-filters">
+      <select id="grBook" onchange="filterGrammar()"></select>
+      <select id="grGroup" onchange="filterGrammar()"></select>
+    </div>
+    <div class="browse-search"><input type="text" id="grSearch" placeholder="Tìm mẫu ngữ pháp, nghĩa, ví dụ..." oninput="filterGrammar()"></div>
+    <div class="gr-quiz-modes" id="grModes"></div>
+    <button class="learned-quiz-btn" id="grQuizBtn" onclick="startGrammarQuiz()">🧠 Quiz ôn ngữ pháp</button>
+    <div class="browse-count" id="grCount"></div>
+    <div class="browse-list gr-list" id="grList"></div>
+  </div>
+  <div id="grammarQuizView" style="display:none;"></div>
+</div>
+
 <!-- Auto Slideshow Panel -->
 <div class="panel" id="slideshowPanel">
   <div class="slideshow-header">
@@ -1391,6 +1437,7 @@ body::after {
 <div class="back-link" style="margin-top:15px;font-size:0.8rem;"><a href="../index.html" style="color:var(--accent1);text-decoration:none;">← Quay về</a></div>
 <div class="toast" id="toast"></div>
 
+<script src="grammar-data.js"></script>
 <script>
 // ===== THEME =====
 function toggleTheme() {
@@ -1499,7 +1546,7 @@ function randomPraise() { const p=['Đúng rồi! 🎉','Chính xác! ✨','Gi�
 function calcSimilarity(a,b) { if(a===b)return 1; const la=a.length,lb=b.length; if(!la||!lb)return 0; const m=[]; for(let i=0;i<=la;i++)m[i]=[i]; for(let j=0;j<=lb;j++)m[0][j]=j; for(let i=1;i<=la;i++)for(let j=1;j<=lb;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return 1-m[la][lb]/Math.max(la,lb); }
 function showEl(id) { const e=document.getElementById(id); if(!e)return; e.style.display=['statsBar','tierFilter'].includes(id)?'flex':'block'; }
 function hideEl(id) { const e=document.getElementById(id); if(e) e.style.display='none'; }
-function hideAllPanels() { ['quizCard','addWordPanel','pronunPanel','flashcardPanel','dailyPanel','statsPanel','patchimPanel','browsePanel','learnedPanel','slideshowPanel','towerPanel'].forEach(hideEl); }
+function hideAllPanels() { ['quizCard','addWordPanel','pronunPanel','flashcardPanel','dailyPanel','statsPanel','patchimPanel','browsePanel','learnedPanel','grammarPanel','slideshowPanel','towerPanel'].forEach(hideEl); }
 function updateUIStats() { document.getElementById('qNum').textContent=stats.total; document.getElementById('correctCount').textContent=stats.correct; document.getElementById('wrongCount').textContent=stats.wrong; document.getElementById('streakCount').textContent=stats.streak; }
 function updateProgress() { const total=isVocabQuiz?getVocabByTier(vocabTier).length:(HD[currentCategory]?.items.length||1); const pct=total>0?Math.min((stats.correct/total)*100,100):0; document.getElementById('progressFill').style.width=pct+'%'; const acc=stats.total>0?Math.round((stats.correct/stats.total)*100):0; document.getElementById('progressText').textContent=`Độ chính xác: ${acc}% · Streak: ${stats.maxStreak}`; }
 function clearTimer() { if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=null;} }
@@ -1647,6 +1694,7 @@ function renderTabs() {
   for(const[k,v]of Object.entries(HD)) addTab(v.name, !isVocabQuiz&&currentView==='quiz'&&k===currentCategory, null, ()=>{isVocabQuiz=false;currentView='quiz';loadCategory(k);});
   addTab('📖 Tất cả', currentView==='browse', '#6c5ce7', ()=>{currentView='browse';isVocabQuiz=false;renderTabs();showBrowsePanel();});
   addTab('✅ Đã học', currentView==='learned', '#00b894', ()=>{currentView='learned';isVocabQuiz=false;renderTabs();showLearnedPanel();});
+  addTab('📘 Ngữ pháp', currentView==='grammar', '#0984e3', ()=>{currentView='grammar';isVocabQuiz=false;renderTabs();showGrammarPanel();});
   addTab('받침 Patchim', currentView==='patchim', '#e17055', ()=>{currentView='patchim';isVocabQuiz=false;renderTabs();showPatchim();});
   addTab('📝 Flashcard', currentView==='flashcard', '#fdcb6e', ()=>{currentView='flashcard';isVocabQuiz=false;renderTabs();showFlashcard();});
   addTab('🏆 Daily', currentView==='daily', '#e17055', ()=>{currentView='daily';isVocabQuiz=false;renderTabs();showDaily();});
@@ -2322,6 +2370,147 @@ function removeFromLearnedUI(word) {
   showLearnedPanel();
 }
 
+// ===== GRAMMAR (Seoul 2A–4B) =====
+const GR_MODES = { mix:'🔀 Trộn', m2p:'Nghĩa → Ngữ pháp', p2m:'Ngữ pháp → Nghĩa', fill:'Điền chỗ trống' };
+let grMode = localStorage.getItem('korean-grammar-mode') || 'mix';
+if(!GR_MODES[grMode]) grMode='mix';
+let grFiltered = [], grQueue = [], grIdx = 0, grScore = {ok:0,no:0}, grWrong = [], grCur = null, grAnswered = false;
+const grById = id => GRAMMAR.find(g=>g.id===id);
+const grEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const grShuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const grPlain = ex => ex.replace(/[\[\]]/g,'');
+const grMarked = ex => grEsc(ex).replace(/\[(.+?)\]/g,'<span class="gr-mark">$1</span>');
+const grBlanked = ex => grEsc(ex).replace(/\[(.+?)\]/g,'<span class="gr-blank">＿＿</span>');
+const grAnswerOf = g => [...g.example.matchAll(/\[(.+?)\]/g)].map(m=>m[1]).join(' … ');
+const grBookClass = b => 'b'+b[0];
+function grSpeak(id) { const g=grById(id); if(g) speak(grPlain(g.example)); }
+
+function showGrammarPanel() {
+  hideAllPanels(); showEl('grammarPanel'); hideEl('statsBar'); hideEl('progressWrap'); hideEl('shortcutHint');
+  document.getElementById('modeToggle').innerHTML='';
+  document.getElementById('tierFilter').style.display='none';
+  document.getElementById('headerDesc').textContent=`📘 Ngữ pháp · ${GRAMMAR.length} mẫu`;
+  document.getElementById('grammarListView').style.display='block';
+  document.getElementById('grammarQuizView').style.display='none';
+  const bookSel=document.getElementById('grBook');
+  if(!bookSel.options.length){
+    bookSel.innerHTML=`<option value="">Tất cả giáo trình (${GRAMMAR.length})</option>`+
+      Object.keys(GRAMMAR_RAW).map(b=>`<option value="${b}">Quyển ${b} (${GRAMMAR_RAW[b].length})</option>`).join('');
+    document.getElementById('grGroup').innerHTML=`<option value="">Tất cả nhóm</option>`+
+      Object.entries(GRAMMAR_GROUPS).map(([k,v])=>`<option value="${k}">${v} (${GRAMMAR.filter(g=>g.group===k).length})</option>`).join('');
+  }
+  renderGrammarModes();
+  filterGrammar();
+}
+function renderGrammarModes() {
+  document.getElementById('grModes').innerHTML=Object.entries(GR_MODES).map(([k,v])=>
+    `<button class="mode-btn ${grMode===k?'active':''}" onclick="setGrammarMode('${k}')">${v}</button>`).join('');
+}
+function setGrammarMode(m) { grMode=m; localStorage.setItem('korean-grammar-mode',m); renderGrammarModes(); }
+function filterGrammar() {
+  const book=document.getElementById('grBook').value, group=document.getElementById('grGroup').value;
+  const q=(document.getElementById('grSearch').value||'').trim().toLowerCase();
+  grFiltered=GRAMMAR.filter(g=>(!book||g.book===book)&&(!group||g.group===group)&&
+    (!q||[g.pattern,g.meaning,g.example,g.vi].some(s=>s.toLowerCase().includes(q))));
+  document.getElementById('grCount').textContent=`${grFiltered.length} ngữ pháp`;
+  const btn=document.getElementById('grQuizBtn');
+  btn.disabled=!grFiltered.length;
+  btn.textContent=grFiltered.length?`🧠 Quiz ôn ${grFiltered.length} ngữ pháp`:'🧠 Không có ngữ pháp nào';
+  const c=document.getElementById('grList');
+  if(!grFiltered.length){c.innerHTML='<div style="text-align:center;color:var(--text3);padding:20px;">Không tìm thấy ngữ pháp nào.</div>';return;}
+  c.innerHTML=grFiltered.map(g=>`<div class="gr-item">
+    <div class="gr-head">
+      <span class="gr-pat">${grEsc(g.pattern)}</span>
+      <span class="gr-chip ${grBookClass(g.book)}">${g.book} · Bài ${g.lesson}</span>
+    </div>
+    <div class="gr-mean">${grEsc(g.meaning)} <span class="gr-chip">${GRAMMAR_GROUPS[g.group]}</span></div>
+    <div class="gr-ex">${grMarked(g.example)} <button class="gr-speak" onclick="grSpeak('${g.id}')" title="Nghe">🔊</button></div>
+    <div class="gr-vi">${grEsc(g.vi)}</div>
+  </div>`).join('');
+}
+
+function startGrammarQuiz(list) {
+  const pool=list||grFiltered;
+  if(!pool.length){showToast('Không có ngữ pháp để quiz!',true);return;}
+  grQueue=grShuffle(pool); grIdx=0; grScore={ok:0,no:0}; grWrong=[];
+  document.getElementById('grammarListView').style.display='none';
+  document.getElementById('grammarQuizView').style.display='block';
+  document.getElementById('headerDesc').textContent=`🧠 Quiz ngữ pháp · ${pool.length} mẫu`;
+  nextGrammarQuestion();
+}
+function grDistractors(g, key, n) {
+  const ans=key(g), seen=new Set([ans]), out=[];
+  const sameGroup=grShuffle(GRAMMAR.filter(x=>x.id!==g.id&&x.group===g.group));
+  const rest=grShuffle(GRAMMAR.filter(x=>x.id!==g.id&&x.group!==g.group));
+  for(const x of [...sameGroup.slice(0,2),...rest,...sameGroup.slice(2)]){
+    const v=key(x); if(!seen.has(v)){seen.add(v);out.push(v);} if(out.length>=n)break;
+  }
+  return out;
+}
+function nextGrammarQuestion() {
+  const view=document.getElementById('grammarQuizView');
+  if(grIdx>=grQueue.length){ showGrammarResult(); return; }
+  const g=grQueue[grIdx]; grAnswered=false;
+  const type=grMode==='mix'?['m2p','p2m','fill'][Math.floor(Math.random()*3)]:grMode;
+  let label, main, sub='', key;
+  if(type==='m2p'){ label='Chọn ngữ pháp có nghĩa'; main=grEsc(g.meaning); sub=`Nhóm: ${GRAMMAR_GROUPS[g.group]}`; key=x=>x.pattern; }
+  else if(type==='p2m'){ label='Ngữ pháp này nghĩa là gì?'; main=grEsc(g.pattern); key=x=>x.meaning; }
+  else { label='Điền vào chỗ trống'; main=`<span class="ko">${grBlanked(g.example)}</span>`; sub=grEsc(g.vi); key=grAnswerOf; }
+  const answer=key(g);
+  const opts=grShuffle([answer,...grDistractors(g,key,3)]);
+  grCur={g,answer,opts,type};
+  const pct=Math.round(grIdx/grQueue.length*100);
+  view.innerHTML=`
+    <div class="gr-q-top"><span>Câu ${grIdx+1}/${grQueue.length}</span><span>✅ ${grScore.ok} · ❌ ${grScore.no}</span><button class="mode-btn" onclick="exitGrammarQuiz()">← Danh sách</button></div>
+    <div class="gr-progress"><i style="width:${pct}%"></i></div>
+    <div class="gr-q-label">${label}</div>
+    <div class="gr-q-main">${main}</div>
+    ${sub?`<div class="gr-q-sub">${sub}</div>`:''}
+    <div class="gr-opts">${opts.map((o,i)=>`<button class="option-btn" data-i="${i}" onclick="answerGrammar(${i})"><b>${i+1}.</b> ${grEsc(o)}</button>`).join('')}</div>
+    <div id="grFeedback"></div>`;
+}
+function answerGrammar(i) {
+  if(grAnswered||!grCur) return; grAnswered=true;
+  const {g,answer,opts}=grCur, ok=opts[i]===answer;
+  if(ok) grScore.ok++; else { grScore.no++; grWrong.push(g); }
+  document.querySelectorAll('#grammarQuizView .option-btn').forEach((b,j)=>{
+    b.classList.add('disabled');
+    if(opts[j]===answer) b.classList.add('correct-answer'); else if(j===i) b.classList.add('wrong-answer');
+  });
+  document.getElementById('grFeedback').innerHTML=`<div class="gr-feedback ${ok?'ok':'no'}">
+    <div><b style="color:${ok?'var(--green)':'var(--red)'};">${ok?'✓ Chính xác!':'✗ Chưa đúng'}</b> · <b>${grEsc(g.pattern)}</b> <span class="gr-chip ${grBookClass(g.book)}">${g.book} · Bài ${g.lesson}</span></div>
+    <div style="color:var(--accent2);">${grEsc(g.meaning)}</div>
+    <div class="ko" style="font-size:0.95rem;">${grMarked(g.example)} <button class="gr-speak" onclick="grSpeak('${g.id}')" title="Nghe">🔊</button></div>
+    <div style="color:var(--text2);">${grEsc(g.vi)}</div>
+    <button class="btn-submit" onclick="grIdx++;nextGrammarQuestion();">Tiếp → <span style="opacity:.7;font-size:.75rem;">(Enter)</span></button>
+  </div>`;
+  if(document.getElementById('autoSound')?.checked) grSpeak(g.id);
+}
+function showGrammarResult() {
+  const total=grScore.ok+grScore.no, pct=total?Math.round(grScore.ok/total*100):0;
+  const wrongUnique=[...new Map(grWrong.map(g=>[g.id,g])).values()];
+  window._grWrong=wrongUnique;
+  document.getElementById('grammarQuizView').innerHTML=`
+    <h2>${pct>=80?'🎉':pct>=50?'👍':'💪'} Kết quả</h2>
+    <div class="gr-score" style="color:${pct>=80?'var(--green)':pct>=50?'var(--yellow)':'var(--red)'};">${pct}%</div>
+    <div style="text-align:center;color:var(--text2);margin-bottom:14px;">Đúng ${grScore.ok}/${total} câu</div>
+    ${wrongUnique.length?`<button class="learned-quiz-btn" onclick="startGrammarQuiz(window._grWrong)">🔁 Ôn lại ${wrongUnique.length} ngữ pháp sai</button>`:''}
+    <button class="learned-slideshow-btn" onclick="startGrammarQuiz()">🔀 Làm lại (${grFiltered.length} ngữ pháp)</button>
+    <button class="btn-action" style="width:100%;" onclick="exitGrammarQuiz()">← Về danh sách</button>
+    ${wrongUnique.length?`<div style="margin-top:14px;font-size:.8rem;color:var(--text2);">Các ngữ pháp làm sai:</div>`+wrongUnique.map(g=>`<div class="gr-item" style="margin-top:6px;"><div class="gr-pat">${grEsc(g.pattern)}</div><div class="gr-mean">${grEsc(g.meaning)}</div><div class="gr-ex">${grMarked(g.example)}</div></div>`).join(''):''}`;
+}
+function exitGrammarQuiz() {
+  document.getElementById('grammarQuizView').style.display='none';
+  document.getElementById('grammarListView').style.display='block';
+  document.getElementById('headerDesc').textContent=`📘 Ngữ pháp · ${GRAMMAR.length} mẫu`;
+}
+document.addEventListener('keydown', e=>{
+  if(currentView!=='grammar'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(document.getElementById('grammarQuizView').style.display==='none'||!grCur) return;
+  if(!grAnswered&&e.key>='1'&&e.key<='4'){ answerGrammar(+e.key-1); e.preventDefault(); }
+  else if(grAnswered&&(e.key==='Enter'||e.key===' ')&&grIdx<grQueue.length){ e.preventDefault(); grIdx++; nextGrammarQuestion(); }
+});
+
 // ===== LEARNED QUIZ =====
 function startLearnedQuiz() {
   if(learnedWords.length<4){showToast('Cần ≥4 từ đã học!',true);return;}
@@ -2381,7 +2570,7 @@ function selectLearnedQuizAnswer(sel,btn) {
 
 // ===== KEYBOARD =====
 document.addEventListener('keydown',e=>{
-  if(['add-word','stats','browse','learned'].includes(currentView)||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(['add-word','stats','browse','learned','grammar'].includes(currentView)||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if(currentView==='patchim'&&patchimMode==='reference')return;
   if(currentView==='flashcard'){if(e.key===' '||e.key==='Enter'){e.preventDefault();flipCard();}if(e.key==='1')fcRate(false);if(e.key==='2')fcRate(true);return;}
   if(currentView==='patchim'){
