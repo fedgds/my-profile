@@ -245,3 +245,38 @@ for (const [book, rows] of Object.entries(GRAMMAR_RAW)) {
     example: r[3], vi: r[4], group: r[5]
   }));
 }
+
+// Cặp ngữ pháp đồng nghĩa (kiểu TOPIK Đọc câu 3–4): phần trong [ngoặc] (ngữ pháp `from`)
+// có thể thay bằng ngữ pháp `to` mà nghĩa gần như không đổi.
+const GRAMMAR_SYN=[
+ {s:'비가 [오는 바람에] 경기가 취소되었어요.',from:'4A-10',to:'2B-15',v:'Vì trời mưa nên trận đấu bị hủy.',note:'Cả hai đều nêu nguyên nhân. -는 바람에 nhấn vào sự việc bất ngờ dẫn tới kết quả xấu.'},
+ {s:'이 식당은 [맛있을 뿐만 아니라] 값도 싸요.',from:'4A-8',to:'4B-18',v:'Quán này không những ngon mà còn rẻ.',note:'Cả hai đều thêm một ý cùng chiều: không những… mà còn.'},
+ {s:'이 가게는 값이 [싼 데다가] 직원도 친절해요.',from:'4B-18',to:'4A-8',v:'Cửa hàng này rẻ mà nhân viên lại còn thân thiện.',note:'-(으)ㄴ 데다가 và -(으)ㄹ 뿐만 아니라 đều cộng thêm thông tin.'},
+ {s:'표정을 보니 기분이 [좋은가 봐요].',from:'3A-13',to:'3B-10',v:'Nhìn nét mặt thì có vẻ tâm trạng tốt.',note:'Đều là phỏng đoán dựa trên điều quan sát thấy.'},
+ {s:'길이 젖은 걸 보니 밤에 비가 [온 모양이에요].',from:'3B-10',to:'2A-24',v:'Đường ướt thế này chắc đêm qua trời mưa.',note:'Phỏng đoán về việc đã xảy ra: -(으)ㄴ 모양이다 ≈ -(으)ㄴ 것 같다.'},
+ {s:'그 배우는 요즘 [바쁜 듯하다].',from:'4A-36',to:'2A-13',v:'Dạo này diễn viên đó có vẻ bận.',note:'-(으)ㄴ/는 듯하다 là dạng văn viết của -(으)ㄴ/는 것 같다.'},
+ {s:'아무리 [힘들어도] 포기하지 마세요.',from:'3A-30',to:'4A-25',v:'Dù vất vả đến đâu cũng đừng bỏ cuộc.',note:'Nhượng bộ: -아/어도 ≈ -더라도 (cho dù).'},
+ {s:'시간이 [없더라도] 아침은 꼭 드세요.',from:'4A-25',to:'3A-30',v:'Dù không có thời gian cũng nhất định ăn sáng nhé.',note:'-더라도 ≈ -아/어도, nhấn mạnh tình huống giả định.'},
+ {s:'집에 [도착하자마자] 잠이 들었어요.',from:'3A-5',to:'4B-2',v:'Vừa về đến nhà là tôi ngủ thiếp đi.',note:'Đều diễn tả hành động sau xảy ra ngay lập tức.'},
+ {s:'수업이 [끝나기가 무섭게] 학생들이 나갔어요.',from:'4B-2',to:'3A-5',v:'Tiết học vừa kết thúc là học sinh ra ngay.',note:'-기가 무섭게 là cách nói mạnh hơn của -자마자.'},
+ {s:'표를 미리 [예약할걸 그랬어요].',from:'3A-19',to:'3B-14',v:'Lẽ ra nên đặt vé trước.',note:'Cả hai đều là hối tiếc về việc đã không làm.'},
+ {s:'우산을 [가져왔어야 했는데] 깜빡했어요.',from:'3B-14',to:'3A-19',v:'Lẽ ra phải mang ô theo mà tôi quên mất.',note:'-았어야 했는데 ≈ -(으)ㄹ걸 그랬다.'},
+ {s:'[하도 바빠서] 밥 먹을 시간도 없었어요.',from:'3B-16',to:'4A-5',v:'Bận quá đến mức không có thời gian ăn cơm.',note:'Đều nói mức độ quá cao dẫn tới kết quả.'},
+ {s:'[어찌나 피곤한지] 눕자마자 잠들었어요.',from:'4A-5',to:'3B-16',v:'Mệt quá nên vừa nằm xuống là ngủ.',note:'어찌나 -(으)ㄴ지 ≈ 하도 -아서.'},
+ {s:'결국 시험에 [떨어지고 말았어요].',from:'3B-33',to:'2A-31',v:'Rốt cuộc tôi đã thi trượt.',note:'Đều diễn tả việc đã xảy ra hẳn, kèm cảm giác tiếc nuối.'},
+ {s:'[늦을까 봐] 택시를 탔어요.',from:'3B-12',to:'4B-10',v:'Sợ muộn nên tôi đi taxi.',note:'-(으)ㄹ까 봐 ≈ -(으)ㄹ지도 몰라서 (vì lo là có thể…).'},
+ {s:'그 사람이 거짓말을 [했을 리가 없어요].',from:'4B-1',to:'4B-26',v:'Không lý nào người đó lại nói dối.',note:'Đều phủ định mạnh khả năng xảy ra.'},
+ {s:'날씨도 [좋고 해서] 산책을 했어요.',from:'4A-17',to:'2A-18',v:'Trời cũng đẹp nên tôi đi dạo.',note:'-고 해서 nêu một trong các lý do, gần nghĩa với -(으)니까.'},
+ {s:'약을 [먹었는데도] 감기가 낫지 않아요.',from:'3A-25',to:'3A-34',v:'Đã uống thuốc mà vẫn chưa khỏi cảm.',note:'-는데도 불구하고 là dạng trang trọng của -는데도.'},
+ {s:'공연 표를 구하기가 [여간 어려운 게 아니에요].',from:'4A-24',to:'3B-9',v:'Kiếm vé xem biểu diễn khó vô cùng.',note:'Đều nhấn mạnh mức độ rất cao.'},
+ {s:'이 일이 [얼마나 힘든지 몰라요].',from:'3B-9',to:'4A-24',v:'Việc này vất vả không tả nổi.',note:'얼마나 -(으)ㄴ지 모르다 ≈ 여간 -(으)ㄴ 게 아니다.'},
+ {s:'[보나 마나] 우리 팀이 이길 거예요.',from:'4A-9',to:'4A-14',v:'Chẳng cần xem cũng biết đội mình thắng.',note:'Đều diễn tả kết quả đã quá rõ ràng.'},
+ {s:'이번에도 그 팀이 [이길 게 뻔해요].',from:'4A-14',to:'4A-9',v:'Lần này chắc chắn đội đó lại thắng.',note:'-(으)ㄹ 게 뻔하다 ≈ -(으)나 마나 (kết quả hiển nhiên).'},
+ {s:'이번 방학에 고향에 [갈까 해요].',from:'2B-27',to:'3B-3',v:'Kỳ nghỉ này tôi định về quê.',note:'Đều nói về dự định của bản thân.'}
+];
+// Cụm đồng nghĩa: gộp các cặp nối nhau thành nhóm (vd. 3A-13 ≈ 3B-10 ≈ 2A-24)
+const GRAMMAR_SYN_CLUSTER={};
+(()=>{const parent={};const find=x=>parent[x]===undefined||parent[x]===x?(parent[x]=x):(parent[x]=find(parent[x]));
+ GRAMMAR_SYN.forEach(p=>{parent[find(p.from)]=find(p.to);});
+ const groups={};Object.keys(parent).forEach(id=>{(groups[find(id)]=groups[find(id)]||[]).push(id);});
+ Object.values(groups).forEach(ids=>ids.forEach(id=>GRAMMAR_SYN_CLUSTER[id]=ids));})();

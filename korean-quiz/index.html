@@ -332,6 +332,7 @@ body::after {
 .gr-item .gr-ex { font-size: 0.95rem; color: var(--text); }
 .gr-item .gr-vi { color: var(--text2); font-size: 0.8rem; }
 .gr-mark { color: var(--accent1); font-weight: 700; border-bottom: 2px solid var(--accent1); }
+.gr-item .gr-syn { font-size: 0.78rem; color: var(--green); }
 .gr-blank { display: inline-block; min-width: 3em; border-bottom: 2px solid var(--accent1); color: var(--accent1); text-align: center; }
 .gr-speak { background: none; border: none; cursor: pointer; font-size: 0.95rem; padding: 0 2px; }
 .gr-q-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; gap: 8px; }
@@ -2371,7 +2372,14 @@ function removeFromLearnedUI(word) {
 }
 
 // ===== GRAMMAR (Seoul 2A–4B) =====
-const GR_MODES = { mix:'🔀 Trộn', m2p:'Nghĩa → Ngữ pháp', p2m:'Ngữ pháp → Nghĩa', fill:'Điền chỗ trống' };
+const GR_MODES = { mix:'🔀 Trộn', m2p:'Nghĩa → Ngữ pháp', p2m:'Ngữ pháp → Nghĩa', fill:'Điền chỗ trống', syn:'≈ Đồng nghĩa' };
+// Synonym-pair questions that touch the current filter (fallback: all pairs)
+function grSynPool() {
+  const ids=new Set(grFiltered.map(g=>g.id));
+  const hit=GRAMMAR_SYN.filter(p=>ids.has(p.from)||ids.has(p.to));
+  return (hit.length?hit:GRAMMAR_SYN).map(p=>({...p, syn:true, id:'syn:'+p.from+'>'+p.to}));
+}
+const grUnderlined = s => grEsc(s).replace(/\[(.+?)\]/g,'<span class="gr-mark">$1</span>');
 let grMode = localStorage.getItem('korean-grammar-mode') || 'mix';
 if(!GR_MODES[grMode]) grMode='mix';
 let grFiltered = [], grQueue = [], grIdx = 0, grScore = {ok:0,no:0}, grWrong = [], grCur = null, grAnswered = false;
@@ -2406,7 +2414,7 @@ function renderGrammarModes() {
   document.getElementById('grModes').innerHTML=Object.entries(GR_MODES).map(([k,v])=>
     `<button class="mode-btn ${grMode===k?'active':''}" onclick="setGrammarMode('${k}')">${v}</button>`).join('');
 }
-function setGrammarMode(m) { grMode=m; localStorage.setItem('korean-grammar-mode',m); renderGrammarModes(); }
+function setGrammarMode(m) { grMode=m; localStorage.setItem('korean-grammar-mode',m); renderGrammarModes(); filterGrammar(); }
 function filterGrammar() {
   const book=document.getElementById('grBook').value, group=document.getElementById('grGroup').value;
   const q=(document.getElementById('grSearch').value||'').trim().toLowerCase();
@@ -2414,8 +2422,14 @@ function filterGrammar() {
     (!q||[g.pattern,g.meaning,g.example,g.vi].some(s=>s.toLowerCase().includes(q))));
   document.getElementById('grCount').textContent=`${grFiltered.length} ngữ pháp`;
   const btn=document.getElementById('grQuizBtn');
-  btn.disabled=!grFiltered.length;
-  btn.textContent=grFiltered.length?`🧠 Quiz ôn ${grFiltered.length} ngữ pháp`:'🧠 Không có ngữ pháp nào';
+  if(grMode==='syn'){
+    const n=grSynPool().length;
+    btn.disabled=false;
+    btn.textContent=`≈ Ôn ${n} câu ngữ pháp đồng nghĩa`;
+  } else {
+    btn.disabled=!grFiltered.length;
+    btn.textContent=grFiltered.length?`🧠 Quiz ôn ${grFiltered.length} ngữ pháp`:'🧠 Không có ngữ pháp nào';
+  }
   const c=document.getElementById('grList');
   if(!grFiltered.length){c.innerHTML='<div style="text-align:center;color:var(--text3);padding:20px;">Không tìm thấy ngữ pháp nào.</div>';return;}
   c.innerHTML=grFiltered.map(g=>`<div class="gr-item">
@@ -2426,11 +2440,12 @@ function filterGrammar() {
     <div class="gr-mean">${grEsc(g.meaning)} <span class="gr-chip">${GRAMMAR_GROUPS[g.group]}</span></div>
     <div class="gr-ex">${grMarked(g.example)} <button class="gr-speak" onclick="grSpeak('${g.id}')" title="Nghe">🔊</button></div>
     <div class="gr-vi">${grEsc(g.vi)}</div>
+    ${GRAMMAR_SYN_CLUSTER[g.id]?`<div class="gr-syn">≈ Đồng nghĩa: ${GRAMMAR_SYN_CLUSTER[g.id].filter(id=>id!==g.id).map(id=>`<b>${grEsc(grById(id).pattern)}</b>`).join(', ')}</div>`:''}
   </div>`).join('');
 }
 
 function startGrammarQuiz(list) {
-  const pool=list||grFiltered;
+  const pool=list||(grMode==='syn'?grSynPool():grFiltered);
   if(!pool.length){showToast('Không có ngữ pháp để quiz!',true);return;}
   grQueue=grShuffle(pool); grIdx=0; grScore={ok:0,no:0}; grWrong=[];
   document.getElementById('grammarListView').style.display='none';
@@ -2451,13 +2466,31 @@ function nextGrammarQuestion() {
   const view=document.getElementById('grammarQuizView');
   if(grIdx>=grQueue.length){ showGrammarResult(); return; }
   const g=grQueue[grIdx]; grAnswered=false;
-  const type=grMode==='mix'?['m2p','p2m','fill'][Math.floor(Math.random()*3)]:grMode;
+  if(g.syn){ return renderGrammarQuestion(...grSynQuestion(g)); }
+  const type=grMode==='mix'||grMode==='syn'?['m2p','p2m','fill'][Math.floor(Math.random()*3)]:grMode;
   let label, main, sub='', key;
   if(type==='m2p'){ label='Chọn ngữ pháp có nghĩa'; main=grEsc(g.meaning); sub=`Nhóm: ${GRAMMAR_GROUPS[g.group]}`; key=x=>x.pattern; }
   else if(type==='p2m'){ label='Ngữ pháp này nghĩa là gì?'; main=grEsc(g.pattern); key=x=>x.meaning; }
   else { label='Điền vào chỗ trống'; main=`<span class="ko">${grBlanked(g.example)}</span>`; sub=grEsc(g.vi); key=grAnswerOf; }
   const answer=key(g);
-  const opts=grShuffle([answer,...grDistractors(g,key,3)]);
+  renderGrammarQuestion(label, main, sub, answer, grShuffle([answer,...grDistractors(g,key,3)]), g, type);
+}
+// Synonym question: which pattern can replace the underlined part?
+function grSynQuestion(p) {
+  const from=grById(p.from), to=grById(p.to);
+  const cluster=new Set([...(GRAMMAR_SYN_CLUSTER[p.from]||[]),...(GRAMMAR_SYN_CLUSTER[p.to]||[]),p.from,p.to]);
+  const avoidGroups=new Set([from.group,to.group]);
+  const seen=new Set([to.pattern,from.pattern]), distract=[];
+  for(const x of grShuffle(GRAMMAR)){
+    if(cluster.has(x.id)||avoidGroups.has(x.group)||seen.has(x.pattern)) continue;
+    seen.add(x.pattern); distract.push(x.pattern); if(distract.length>=3) break;
+  }
+  return ['Chọn ngữ pháp có nghĩa tương đương phần gạch chân', `<span class="ko">${grUnderlined(p.s)}</span>`,
+    'Kiểu TOPIK Đọc câu 3–4', to.pattern, grShuffle([to.pattern,...distract]), p, 'syn'];
+}
+function grSpeakCur() { if(grCur) speak(grPlain(grCur.g.syn?grCur.g.s:grCur.g.example)); }
+function renderGrammarQuestion(label, main, sub, answer, opts, g, type) {
+  const view=document.getElementById('grammarQuizView');
   grCur={g,answer,opts,type};
   const pct=Math.round(grIdx/grQueue.length*100);
   view.innerHTML=`
@@ -2477,12 +2510,28 @@ function answerGrammar(i) {
     b.classList.add('disabled');
     if(opts[j]===answer) b.classList.add('correct-answer'); else if(j===i) b.classList.add('wrong-answer');
   });
+  const verdict=`<b style="color:${ok?'var(--green)':'var(--red)'};">${ok?'✓ Chính xác!':'✗ Chưa đúng'}</b>`;
+  const nextBtn=`<button class="btn-submit" onclick="grIdx++;nextGrammarQuestion();">Tiếp → <span style="opacity:.7;font-size:.75rem;">(Enter)</span></button>`;
+  if(g.syn){
+    const from=grById(g.from), to=grById(g.to);
+    document.getElementById('grFeedback').innerHTML=`<div class="gr-feedback ${ok?'ok':'no'}">
+      <div>${verdict}</div>
+      <div><b>${grEsc(from.pattern)}</b> <span class="gr-chip ${grBookClass(from.book)}">${from.book}</span> ≈ <b>${grEsc(to.pattern)}</b> <span class="gr-chip ${grBookClass(to.book)}">${to.book}</span></div>
+      <div style="color:var(--accent2);">${grEsc(from.meaning)} ≈ ${grEsc(to.meaning)}</div>
+      <div class="ko" style="font-size:0.95rem;">${grUnderlined(g.s)} <button class="gr-speak" onclick="grSpeakCur()" title="Nghe">🔊</button></div>
+      <div style="color:var(--text2);">${grEsc(g.v)}</div>
+      <div>💡 ${grEsc(g.note)}</div>
+      ${nextBtn}
+    </div>`;
+    if(document.getElementById('autoSound')?.checked) grSpeakCur();
+    return;
+  }
   document.getElementById('grFeedback').innerHTML=`<div class="gr-feedback ${ok?'ok':'no'}">
-    <div><b style="color:${ok?'var(--green)':'var(--red)'};">${ok?'✓ Chính xác!':'✗ Chưa đúng'}</b> · <b>${grEsc(g.pattern)}</b> <span class="gr-chip ${grBookClass(g.book)}">${g.book} · Bài ${g.lesson}</span></div>
+    <div>${verdict} · <b>${grEsc(g.pattern)}</b> <span class="gr-chip ${grBookClass(g.book)}">${g.book} · Bài ${g.lesson}</span></div>
     <div style="color:var(--accent2);">${grEsc(g.meaning)}</div>
     <div class="ko" style="font-size:0.95rem;">${grMarked(g.example)} <button class="gr-speak" onclick="grSpeak('${g.id}')" title="Nghe">🔊</button></div>
     <div style="color:var(--text2);">${grEsc(g.vi)}</div>
-    <button class="btn-submit" onclick="grIdx++;nextGrammarQuestion();">Tiếp → <span style="opacity:.7;font-size:.75rem;">(Enter)</span></button>
+    ${nextBtn}
   </div>`;
   if(document.getElementById('autoSound')?.checked) grSpeak(g.id);
 }
@@ -2494,10 +2543,12 @@ function showGrammarResult() {
     <h2>${pct>=80?'🎉':pct>=50?'👍':'💪'} Kết quả</h2>
     <div class="gr-score" style="color:${pct>=80?'var(--green)':pct>=50?'var(--yellow)':'var(--red)'};">${pct}%</div>
     <div style="text-align:center;color:var(--text2);margin-bottom:14px;">Đúng ${grScore.ok}/${total} câu</div>
-    ${wrongUnique.length?`<button class="learned-quiz-btn" onclick="startGrammarQuiz(window._grWrong)">🔁 Ôn lại ${wrongUnique.length} ngữ pháp sai</button>`:''}
-    <button class="learned-slideshow-btn" onclick="startGrammarQuiz()">🔀 Làm lại (${grFiltered.length} ngữ pháp)</button>
+    ${wrongUnique.length?`<button class="learned-quiz-btn" onclick="startGrammarQuiz(window._grWrong)">🔁 Ôn lại ${wrongUnique.length} câu sai</button>`:''}
+    <button class="learned-slideshow-btn" onclick="startGrammarQuiz()">🔀 Làm lại (${grMode==='syn'?grSynPool().length+' câu đồng nghĩa':grFiltered.length+' ngữ pháp'})</button>
     <button class="btn-action" style="width:100%;" onclick="exitGrammarQuiz()">← Về danh sách</button>
-    ${wrongUnique.length?`<div style="margin-top:14px;font-size:.8rem;color:var(--text2);">Các ngữ pháp làm sai:</div>`+wrongUnique.map(g=>`<div class="gr-item" style="margin-top:6px;"><div class="gr-pat">${grEsc(g.pattern)}</div><div class="gr-mean">${grEsc(g.meaning)}</div><div class="gr-ex">${grMarked(g.example)}</div></div>`).join(''):''}`;
+    ${wrongUnique.length?`<div style="margin-top:14px;font-size:.8rem;color:var(--text2);">Các câu làm sai:</div>`+wrongUnique.map(g=>g.syn
+      ?`<div class="gr-item" style="margin-top:6px;"><div class="gr-pat">${grEsc(grById(g.from).pattern)} ≈ ${grEsc(grById(g.to).pattern)}</div><div class="gr-ex">${grUnderlined(g.s)}</div><div class="gr-vi">${grEsc(g.note)}</div></div>`
+      :`<div class="gr-item" style="margin-top:6px;"><div class="gr-pat">${grEsc(g.pattern)}</div><div class="gr-mean">${grEsc(g.meaning)}</div><div class="gr-ex">${grMarked(g.example)}</div></div>`).join(''):''}`;
 }
 function exitGrammarQuiz() {
   document.getElementById('grammarQuizView').style.display='none';
