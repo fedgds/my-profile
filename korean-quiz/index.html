@@ -319,15 +319,6 @@ body::after {
 .lg-btn:hover { border-color: var(--green); color: var(--text); }
 .lg-btn.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
 .lg-btn.done:not(.active) { border-color: var(--green); color: var(--green); }
-.learned-fc-btn { display: block; width: 100%; padding: 11px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--yellow), #e17055); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-bottom: 10px; transition: opacity 0.2s; }
-.learned-fc-btn:hover { opacity: 0.9; }
-.learned-fc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.fc-info { margin-bottom: 14px; font-size: 0.85rem; color: var(--text2); }
-.fc-info .fc-info-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-.fc-info .fc-bar { height: 6px; border-radius: 4px; background: var(--card2); overflow: hidden; }
-.fc-info .fc-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--yellow), var(--green)); transition: width 0.25s; }
-.fc-info .fc-done { font-size: 1rem; color: var(--text); margin: 10px 0 14px; }
-.fc-info .fc-done-list { text-align: left; max-height: 220px; overflow-y: auto; margin-top: 10px; font-size: 0.8rem; }
 .learned-bulk-bar {display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
 .learned-bulk-bar .lb-select-all { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text2); cursor: pointer; user-select: none; }
 .learned-bulk-bar .lb-spacer { flex: 1; }
@@ -398,7 +389,8 @@ body::after {
 .ss-speed-btn { padding: 5px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: transparent; color: var(--text2); cursor: pointer; font-size: 0.78rem; transition: all 0.2s; }
 .ss-speed-btn.active { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 600; }
 .ss-done { padding: 20px; text-align: center; }
-.ss-done .ss-done-emoji { font-size: 3rem; }
+.ss-done .ss-done-emoji, .ss-done-box .ss-done-emoji { font-size: 3rem; }
+.ss-done-box { margin: 10px 0 14px; }
 .ss-done .ss-done-text { font-size: 1.1rem; margin-top: 8px; color: var(--green); font-weight: 600; }
 
 @media (max-width: 400px) {
@@ -1222,14 +1214,13 @@ body::after {
 
 <!-- Flashcard -->
 <div class="panel" id="flashcardPanel" style="text-align:center;">
-  <div id="fcInfo" class="fc-info" style="display:none;"></div>
-  <div class="flashcard-container" id="fcContainer" onclick="flipCard()">
+  <div class="flashcard-container" onclick="flipCard()">
     <div class="flashcard" id="flashcard">
       <div class="flashcard-face flashcard-front"><div class="fc-word" id="fcWord">사랑</div><div class="fc-hint">Bấm để lật</div></div>
       <div class="flashcard-face flashcard-back"><div class="fc-rom" id="fcRom">sarang</div><div class="fc-meaning" id="fcMeaning">tình yêu</div><div class="fc-pos" id="fcPos">명사</div></div>
     </div>
   </div>
-  <div class="fc-buttons" id="fcButtons"><button class="fc-btn dunno" onclick="fcRate(false)">✗ Chưa nhớ</button><button class="fc-btn know" onclick="fcRate(true)">✓ Nhớ rồi</button></div>
+  <div class="fc-buttons"><button class="fc-btn dunno" onclick="fcRate(false)">✗ Chưa nhớ</button><button class="fc-btn know" onclick="fcRate(true)">✓ Nhớ rồi</button></div>
 </div>
 
 <!-- Daily Challenge -->
@@ -1260,9 +1251,8 @@ body::after {
   <h2 style="color:var(--green);">✅ Từ đã học</h2>
   <div class="learned-stats" id="learnedStats"></div>
   <div class="learned-groups" id="learnedGroups"></div>
-  <button class="learned-fc-btn" id="learnedFcBtn" onclick="startLearnedFlashcards()">🃏 Lật thẻ</button>
   <button class="learned-quiz-btn" id="learnedQuizBtn" onclick="startLearnedQuiz()">🧠 Quiz ôn tập từ đã học</button>
-  <button class="learned-slideshow-btn" id="learnedSlideshowBtn" onclick="startLearnedSlideshow()">▶ Slideshow tự động tất cả từ</button>
+  <button class="learned-slideshow-btn" id="learnedSlideshowBtn" onclick="startLearnedSlideshow()">🃏 Lật thẻ tự động</button>
   <div class="browse-search"><input type="text" id="learnedSearch" placeholder="Tìm trong danh sách đã học..." oninput="filterLearned()"></div>
   <div class="learned-bulk-bar">
     <label class="lb-select-all"><input type="checkbox" id="learnedSelectAll" onchange="toggleSelectAllLearned(this.checked)"> Chọn tất cả</label>
@@ -1299,10 +1289,10 @@ body::after {
 <!-- Auto Slideshow Panel -->
 <div class="panel" id="slideshowPanel">
   <div class="slideshow-header">
-    <h2>▶ Slideshow tự động</h2>
+    <h2 id="ssTitle">🃏 Lật thẻ tự động</h2>
     <span class="slideshow-counter" id="ssCounter">0 / 0</span>
   </div>
-  <div class="slideshow-card-wrap">
+  <div class="slideshow-card-wrap" id="ssCardWrap">
     <div class="slideshow-card" id="ssCard">
       <div class="slideshow-face slideshow-front">
         <div class="ss-word" id="ssWord">사랑</div>
@@ -1322,6 +1312,7 @@ body::after {
     <button class="ss-speed-btn active" id="ssSpeed2" onclick="setSsSpeed(2000)">2 giây</button>
     <button class="ss-speed-btn" id="ssSpeed1" onclick="setSsSpeed(1000)">1 giây</button>
   </div>
+  <div class="ss-done-box" id="ssDoneBox" style="display:none;"></div>
   <div class="slideshow-controls">
     <button class="ss-ctrl-btn" onclick="exitSlideshow()">← Quay lại</button>
     <button class="ss-ctrl-btn pause" id="ssPauseBtn" onclick="toggleSsPause()">⏸ Tạm dừng</button>
@@ -1577,13 +1568,16 @@ function startLearnedSlideshow() {
   const lpool=getLearnedPool();
   if(lpool.length===0){showToast('Chưa có từ đã học!',true);return;}
   ssWords=lpool.sort(()=>Math.random()-0.5).map(learnedToFull);
-  ssIndex=0; ssPaused=false; ssPhase='front'; ssSpeed=2000;
+  ssIndex=0; ssPaused=false; ssPhase='front';
+  document.getElementById('ssCardWrap').style.display=''; document.getElementById('ssDoneBox').style.display='none';
+  const pb=document.getElementById('ssPauseBtn'); pb.disabled=false; pb.textContent='⏸ Tạm dừng'; pb.style.borderColor=''; pb.style.color='';
+  document.getElementById('ssTitle').textContent=`🃏 ${learnedGroupLabel()}`;
   hideAllPanels(); showEl('slideshowPanel'); hideEl('statsBar'); hideEl('progressWrap'); hideEl('shortcutHint');
   document.getElementById('tierFilter').style.display='none';
   document.getElementById('modeToggle').innerHTML='';
-  document.getElementById('headerDesc').textContent=`▶ Slideshow · ${learnedGroupLabel()}`;
+  document.getElementById('headerDesc').textContent=`🃏 Lật thẻ tự động · ${learnedGroupLabel()}`;
   renderTabs();
-  setSsSpeed(2000);
+  setSsSpeed(ssSpeed);
   showSsWord();
   scheduleSsStep();
 }
@@ -1682,7 +1676,12 @@ function setSsSpeed(ms) {
 
 function showSsDone() {
   clearSsTimers();
-  document.getElementById('ssCard').innerHTML=`<div class="slideshow-face" style="border-color:var(--green);"><div class="ss-done-emoji">🎉</div><div style="font-size:1.1rem;color:var(--green);font-weight:600;margin-top:10px;">Xong rồi!</div><div style="font-size:0.85rem;color:var(--text2);margin-top:6px;">Đã xem hết ${ssWords.length} từ</div></div>`;
+  document.getElementById('ssCardWrap').style.display='none';
+  const box=document.getElementById('ssDoneBox'); box.style.display='block';
+  box.innerHTML=`<div class="ss-done-emoji">🎉</div><div style="font-size:1.1rem;color:var(--green);font-weight:600;margin:6px 0 4px;">Xong ${learnedGroupLabel()}!</div><div style="font-size:0.85rem;color:var(--text2);margin-bottom:14px;">Đã lật hết ${ssWords.length} thẻ</div>
+    <button class="learned-slideshow-btn" onclick="startLearnedSlideshow()">🔀 Lật lại nhóm này</button>
+    ${ssWords.length>=4?`<button class="learned-quiz-btn" onclick="startLearnedQuiz()">🧠 Làm quiz ${learnedGroupLabel()}</button>`:''}
+    ${learnedGroup>=0&&learnedGroup<learnedGroupCount()-1?`<button class="learned-slideshow-btn" onclick="setLearnedGroup(${learnedGroup+1});startLearnedSlideshow()">➡ Sang Nhóm ${learnedGroup+2}</button>`:''}`;
   document.getElementById('ssTimerFill').style.width='0%';
   document.getElementById('ssProgressFill').style.width='100%';
   document.getElementById('ssPauseBtn').disabled=true;
@@ -1829,49 +1828,7 @@ function loadSRSQuiz() {
 
 // ===== FLASHCARD =====
 let fcItem=null, fcFlipped=false;
-// Learned-group flashcards: go through every card of the group once, then review the ones not yet remembered
-let fcLearned=null;
-function fcSetDeckVisible(v) { document.getElementById('fcContainer').style.display=v?'':'none'; document.getElementById('fcButtons').style.display=v?'':'none'; }
-function startLearnedFlashcards(list) {
-  const pool=(list||getLearnedPool()).map(learnedToFull);
-  if(!pool.length){showToast('Chưa có từ đã học!',true);return;}
-  fcLearned={queue:[...pool].sort(()=>Math.random()-0.5), idx:0, unknown:[], known:0, label:list?`Ôn lại ${pool.length} thẻ chưa nhớ`:learnedGroupLabel()};
-  currentView='learned-fc'; isVocabQuiz=false;
-  hideAllPanels(); showEl('flashcardPanel'); showEl('statsBar'); hideEl('progressWrap'); hideEl('shortcutHint');
-  document.getElementById('tierFilter').style.display='none';
-  document.getElementById('modeToggle').innerHTML=`<button class="mode-btn" style="border-color:var(--red);color:var(--red);" onclick="exitLearnedFlashcards()">← Quay lại</button>`;
-  document.getElementById('headerDesc').textContent=`🃏 Lật thẻ · ${fcLearned.label}`;
-  document.getElementById('fcInfo').style.display='block';
-  stats={correct:0,wrong:0,streak:0,maxStreak:0,total:0}; updateUIStats(); renderTabs();
-  fcSetDeckVisible(true); showLearnedFc();
-}
-function showLearnedFc() {
-  const L=fcLearned, n=L.queue.length, info=document.getElementById('fcInfo');
-  if(L.idx>=n){
-    fcSetDeckVisible(false); fcItem=null;
-    const miss=L.unknown;
-    info.innerHTML=`<div class="fc-done">🎉 Xong lượt <b>${n}</b> thẻ · ✓ Nhớ <b style="color:var(--green);">${L.known}</b> · ✗ Chưa nhớ <b style="color:var(--red);">${miss.length}</b></div>
-      ${miss.length?`<button class="learned-fc-btn" onclick="startLearnedFlashcards(fcLearned.unknown)">🔁 Lật lại ${miss.length} thẻ chưa nhớ</button>`:''}
-      <button class="learned-slideshow-btn" onclick="startLearnedFlashcards()">🔀 Lật lại cả ${learnedGroupLabel()}</button>
-      <button class="learned-quiz-btn" onclick="startLearnedQuiz()">🧠 Làm quiz ${learnedGroupLabel()}</button>
-      <button class="btn-action" style="width:100%;" onclick="exitLearnedFlashcards()">← Về danh sách</button>
-      ${miss.length?`<div class="fc-done-list">${miss.map(w=>`<div>• <b>${w.word}</b> ${w.romanization?`(${w.romanization})`:''} — ${w.meaning_vi}</div>`).join('')}</div>`:''}`;
-    return;
-  }
-  fcItem=L.queue[L.idx];
-  fcFlipped=false; document.getElementById('flashcard').classList.remove('flipped');
-  document.getElementById('fcWord').textContent=fcItem.word;
-  document.getElementById('fcRom').textContent=fcItem.romanization;
-  document.getElementById('fcMeaning').textContent=fcItem.meaning_vi;
-  document.getElementById('fcPos').textContent=fcItem.pos;
-  info.innerHTML=`<div class="fc-info-top"><span>Thẻ <b>${L.idx+1}</b>/${n}</span><span>✓ ${L.known} · ✗ ${L.unknown.length}</span></div><div class="fc-bar"><i style="width:${Math.round(L.idx/n*100)}%"></i></div>`;
-}
-function exitLearnedFlashcards() {
-  fcLearned=null; fcSetDeckVisible(true); document.getElementById('fcInfo').style.display='none';
-  currentView='learned'; isVocabQuiz=false; renderTabs(); showLearnedPanel();
-}
 function showFlashcard() {
-  fcLearned=null; fcSetDeckVisible(true); document.getElementById('fcInfo').style.display='none';
   hideAllPanels(); showEl('flashcardPanel'); showEl('statsBar'); showEl('progressWrap'); hideEl('shortcutHint');
   document.getElementById('tierFilter').style.display='flex';
   document.getElementById('modeToggle').innerHTML='';
@@ -1880,7 +1837,6 @@ function showFlashcard() {
 }
 
 function nextFlashcard() {
-  if(fcLearned){ showLearnedFc(); return; }
   const pool=getVocabByTier(vocabTier); if(!pool.length){showToast('Không có từ!',true);return;}
   // Prefer SRS due words
   const due=getSRSDueWords(pool); const src=due.length>0?due:pool;
@@ -1897,7 +1853,6 @@ function flipCard() { if(!fcItem) return; fcFlipped=!fcFlipped; document.getElem
 
 function fcRate(know) {
   if(!fcItem) return;
-  if(fcLearned){ if(know) fcLearned.known++; else fcLearned.unknown.push(fcItem); fcLearned.idx++; }
   stats.total++; if(know){stats.correct++;stats.streak++;if(stats.streak>stats.maxStreak)stats.maxStreak=stats.streak;} else{stats.wrong++;stats.streak=0;}
   updateSRS(fcItem.word,know); recordAnswer(know); updateUIStats(); nextFlashcard();
 }
@@ -2340,9 +2295,8 @@ function showLearnedPanel() {
   const n=getLearnedPool().length, label=learnedGroup<0?`${n} từ đã học`:learnedGroupLabel();
   document.getElementById('learnedQuizBtn').disabled = n < 4;
   document.getElementById('learnedQuizBtn').textContent = n < 4 ? `🧠 Cần ≥4 từ để quiz (${n}/4)` : `🧠 Quiz ôn tập · ${label}`;
-  document.getElementById('learnedFcBtn').disabled = n < 1;
-  document.getElementById('learnedFcBtn').textContent = `🃏 Lật thẻ · ${label}`;
-  document.getElementById('learnedSlideshowBtn').textContent = `▶ Slideshow tự động · ${label}`;
+  document.getElementById('learnedSlideshowBtn').disabled = n < 1;
+  document.getElementById('learnedSlideshowBtn').textContent = `🃏 Lật thẻ tự động · ${label}`;
   filterLearned();
 }
 // ===== LEARNED GROUPS (70 từ / nhóm, theo thứ tự thêm vào) =====
@@ -2722,7 +2676,7 @@ function selectLearnedQuizAnswer(sel,btn) {
 document.addEventListener('keydown',e=>{
   if(['add-word','stats','browse','learned','grammar'].includes(currentView)||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if(currentView==='patchim'&&patchimMode==='reference')return;
-  if(currentView==='flashcard'||currentView==='learned-fc'){if(e.key===' '||e.key==='Enter'){e.preventDefault();flipCard();}if(e.key==='1')fcRate(false);if(e.key==='2')fcRate(true);return;}
+  if(currentView==='flashcard'){if(e.key===' '||e.key==='Enter'){e.preventDefault();flipCard();}if(e.key==='1')fcRate(false);if(e.key==='2')fcRate(true);return;}
   if(currentView==='patchim'){
     if(e.key>='1'&&e.key<='4'){const b=document.querySelector(`#patchimOpts .option-btn[data-index="${parseInt(e.key)-1}"]`);if(b&&!patchimAnswered)b.click();}
     if((e.key===' '||e.key==='Enter')&&patchimAnswered){e.preventDefault();if(patchimTimer){clearTimeout(patchimTimer);patchimTimer=null;}nextPatchimQuestion();}
