@@ -1,0 +1,9 @@
+# Intermediate build files (regenerate with tools/)
+raw/
+exams.json
+eoj.json
+dict_all.json
+miss*.json
+missing.json
+togloss.txt
+imgs.txt

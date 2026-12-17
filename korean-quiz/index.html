@@ -1874,6 +1874,7 @@ const NAV_VIEWS = {
   browse:{icon:'📖',name:'Từ điển',go:()=>showBrowsePanel()},
   learned:{icon:'✅',name:'Đã học',go:()=>showLearnedPanel()},
   grammar:{icon:'📘',name:'Ngữ pháp',go:()=>showGrammarPanel()},
+  topik:{icon:'📄',name:'Đề TOPIK II',go:null},
   vocab:{icon:'📚',name:'Quiz từ vựng',go:null},
   patchim:{icon:'받',name:'Patchim',go:()=>showPatchim()},
   flashcard:{icon:'📝',name:'Flashcard',go:()=>showFlashcard()},
@@ -1883,7 +1884,7 @@ const NAV_VIEWS = {
   tower:{icon:'🏯',name:'Word Tower',go:()=>showTowerLobby()},
   'add-word':{icon:'➕',name:'Thêm từ',go:()=>showAddWordPanel()},
 };
-const NAV_MORE = ['vocab','patchim','flashcard','daily','pronunciation','stats','tower','add-word'];
+const NAV_MORE = ['topik','vocab','patchim','flashcard','daily','pronunciation','stats','tower','add-word'];
 function navSection() {
   if(currentView==='quiz') return isVocabQuiz?'more':'hangul';
   if(['learned','learned-quiz','slideshow'].includes(currentView)) return 'learned';
@@ -1893,6 +1894,7 @@ function navSection() {
 function goView(v) {
   toggleMoreSheet(false);
   if(v==='hangul'){ isVocabQuiz=false; currentView='quiz'; loadCategory(currentCategory); }
+  else if(v==='topik'){ location.href='topik.html'; return; }
   else if(v==='vocab'){ isVocabQuiz=true; currentView='quiz'; loadVocabQuiz(); }
   else { if(typeof clearSsTimers==='function') clearSsTimers(); currentView=v; isVocabQuiz=false; renderTabs(); NAV_VIEWS[v].go(); }
   window.scrollTo(0,0);
