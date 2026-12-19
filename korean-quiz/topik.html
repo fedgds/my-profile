@@ -489,7 +489,7 @@ function homeTab(t){
 function renderHome(){
   // Exams
   let h='';
-  for(const e of [...TOPIK_EXAMS].sort((a,b)=>(a.own?1:0)-(b.own?1:0)||b.no-a.no)){
+  for(const e of [...TOPIK_EXAMS].sort((a,b)=>(a.own?1:0)-(b.own?1:0)||(a.own?a.no-b.no:b.no-a.no))){
     const s=examStats(e.no), best=P.best[e.no];
     h+=`<div class="card"><div class="exam-head"><h3>${nm(e.no)} · ${e.year}</h3><span>${best?`Thi thử tốt nhất: <b style="color:var(--green)">${best.score}</b>/100`:'50 câu · 70 phút'}</span></div>
       <div class="meter"><i class="ok" style="width:${s.ok*2}%"></i><i class="no" style="width:${s.no*2}%"></i></div>

@@ -42,3 +42,7 @@
 잘/MAG=giỏi, tốt
 더/MAG=hơn, thêm
 다/MAG=tất cả, hết
+대/NNB=độ tuổi (20대: tuổi hai mươi mấy); chiếc (xe, máy)
+새/NNG=chim
+새/MM=mới
+도/NNB=độ (nhiệt độ)
