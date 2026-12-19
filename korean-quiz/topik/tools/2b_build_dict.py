@@ -7,7 +7,7 @@ lw=json.load(open('../learned-words.json',encoding='utf-8')); lw=lw.get('words',
 for w in lw:
     if w.get('meaning_vi'): D.setdefault(w['word'],w['meaning_vi'])
 G={}
-for f in sorted(glob.glob('gloss/g*.txt')):
+for f in sorted(glob.glob('gloss/g[0-9]*.txt')):
     for line in open(f,encoding='utf-8'):
         if '=' in line: k,v=line.rstrip('\n').split('=',1); G[k.strip()]=v.strip()
 for k,v in G.items(): D[k]=v  # my contextual glosses win for exam words

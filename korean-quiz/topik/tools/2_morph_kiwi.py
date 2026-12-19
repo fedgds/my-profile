@@ -25,6 +25,7 @@ for t in texts:
         if not core or core in eoj: continue
         ms=[(x.form,x.tag) for x in toks if x.start>=a and x.start<b]
         eoj[core]=ms
+eoj.update(json.load(open('own/eoj_fix.json',encoding='utf-8')))  # sửa tay các từ tách sai
 lem=collections.Counter()
 def lemmas(ms):
     out=[]

@@ -207,3 +207,9 @@
 초/XPN=초-: siêu
 최/XPN=최-: nhất
 히/XSM=-히: trạng từ hóa (một cách)
+다가/JX=다가: nhấn mạnh thêm (에/에다가)
+고/EF=-고: kết câu kiểu liệt kê
+으러/EC=-(으)러: để, nhằm (đi/đến làm gì)
+는가/EC=-는가: liệu, có ... không
+요/JX=요: đuôi lịch sự
+자고/EC=-자고: rủ rê, đề nghị rằng

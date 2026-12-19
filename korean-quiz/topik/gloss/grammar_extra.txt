@@ -1,0 +1,106 @@
+# Ngữ pháp có trong đề nhưng không nằm trong danh sách 2A–4B.
+# key | cấp (S sơ, T trung, C cao; B = nền tảng, mặc định ẩn) | mẫu | nghĩa | ví dụ ([..] = phần ngữ pháp) | dịch
+past|B|A/V-았/었-|thì quá khứ: đã|어제 친구를 만[났]다.|Hôm qua tôi đã gặp bạn.
+hon|B|A/V-(으)시-|kính ngữ với chủ ngữ|할머니께서 책을 읽으[신]다.|Bà đọc sách.
+adnA|B|A-(으)ㄴ N, V-는 N|định ngữ hiện tại: N mà ... / N (tính chất)|좋[은] 책, 자주 가[는] 식당|cuốn sách hay, quán ăn hay đến
+go|B|A/V-고|và, rồi (liệt kê, nối tiếp)|밥을 먹[고] 커피를 마셨다.|Ăn cơm rồi uống cà phê.
+eo|B|V-아/어|rồi, để, bằng cách (nối hai hành động, văn viết)|선물을 사[서] 친구에게 주었다.|Mua quà rồi tặng bạn.
+aseo|S|A/V-아서/어서|vì ... nên; rồi (nối tiếp có liên quan)|배가 아[파서] 병원에 갔다.|Vì đau bụng nên tôi đi bệnh viện.
+jiman|S|A/V-지만|nhưng, tuy ... nhưng|비싸[지만] 맛있다.|Đắt nhưng ngon.
+myeon|S|A/V-(으)면|nếu, khi|비가 오[면] 집에 있을 것이다.|Nếu mưa thì tôi sẽ ở nhà.
+myeonseo|S|A/V-(으)면서|vừa ... vừa; trong khi, đồng thời|음악을 들[으면서] 공부한다.|Vừa nghe nhạc vừa học.
+eodo|S|A/V-아도/어도|dù, cho dù ... cũng|비가 [와도] 갈 것이다.|Dù mưa tôi vẫn đi.
+sipda|S|V-고 싶다|muốn làm V|한국에 가[고 싶다].|Tôi muốn đi Hàn Quốc.
+su|S|V-(으)ㄹ 수 있다[없다]|có thể [không thể] làm V|한국어를 [할 수 있다].|Tôi có thể nói tiếng Hàn.
+eoya|S|A/V-아야/어야 하다[되다]|phải làm V|약을 먹[어야 한다].|Phải uống thuốc.
+goitda|S|V-고 있다|đang làm V; đang duy trì trạng thái|책을 읽[고 있다].|Đang đọc sách.
+juda|S|V-아/어 주다[드리다]|làm V cho ai, giúp ai|문을 열[어 주었다].|(Ai đó) mở cửa giúp.
+jimot|S|V-지 못하다|không thể làm V, không V được|잠을 자[지 못했다].|Tôi không ngủ được.
+jimal|S|V-지 말다|đừng làm V|여기에서 사진을 찍[지 마세요].|Đừng chụp ảnh ở đây.
+command|S|V-(으)십시오, V-(으)세요|hãy làm V (yêu cầu lịch sự)|여기에 앉[으십시오].|Mời ngồi đây.
+buteo|S|N부터 N까지|từ N đến N|아침[부터] 저녁[까지]|từ sáng đến tối
+kkaji|T|N까지|đến tận N; ngay cả N cũng|밤 열두 시[까지] 일했다.|Làm việc đến tận 12 giờ đêm.
+butonly|S|N부터|từ N, bắt đầu từ N|내일[부터] 방학이다.|Từ ngày mai là kỳ nghỉ.
+man|S|N만|chỉ N|물[만] 마셨다.|Chỉ uống nước.
+wihan|T|N을/를 위한 N|N dành cho, vì N|어린이[를 위한] 책|sách dành cho trẻ em
+kkwa|S|N와/과 함께, N와/과 같이|cùng với N|가족[과 함께] 여행을 갔다.|Đi du lịch cùng gia đình.
+gibad|S|V-기 시작하다|bắt đầu làm V|비가 오[기 시작했다].|Trời bắt đầu mưa.
+goja|T|V-고자|để, nhằm, muốn làm V (trang trọng)|도움을 주[고자] 왔다.|Tôi đến để giúp đỡ.
+ja|T|A/V-자|vừa ... thì, khi ... thì (văn viết)|문을 열[자] 고양이가 들어왔다.|Vừa mở cửa thì con mèo vào.
+gepurp|T|V-게|để, sao cho; đến mức|잘 들리[게] 크게 말했다.|Nói to để nghe rõ.
+neunji|T|A-(으)ㄴ지, V-는지, V-(으)ㄹ지|xem liệu, là ... (mệnh đề câu hỏi gián tiếp)|언제 오[는지] 물었다.|Tôi hỏi khi nào đến.
+neunde_place|T|V-는 데(에)|trong việc, để làm V; nơi, chỗ|건강을 지키[는 데] 도움이 된다.|Giúp ích cho việc giữ sức khỏe.
+neundongan|S|V-는 동안(에)|trong lúc, trong khi làm V|아이가 자[는 동안] 청소했다.|Dọn dẹp trong lúc con ngủ.
+neundaesin|T|V-는 대신(에)|thay vì làm V; bù lại thì|밖에서 먹[는 대신] 집에서 요리했다.|Nấu ở nhà thay vì ăn ngoài.
+daesinx|T|A-(으)ㄴ/V-는 대신(에)|thay vì; bù lại|값이 비싼 [대신] 품질이 좋다.|Đắt nhưng bù lại chất lượng tốt.
+ttareu|T|N에 따르면|theo N (nguồn tin)|조사[에 따르면] 이용자가 늘었다.|Theo khảo sát, người dùng đã tăng.
+tonghae|T|N을/를 통해(서)|thông qua N, nhờ N|책[을 통해] 세상을 배운다.|Học về thế giới qua sách.
+inhae|T|N(으)로 인해(서), N(으)로 인한|do N, vì N (trang trọng)|태풍[으로 인해] 피해가 컸다.|Thiệt hại lớn do bão.
+gwanhae|T|N에 관해(서), N에 관한|về N, liên quan đến N|환경[에 관한] 책|sách về môi trường
+malmiama|C|N(으)로 말미암아|do N, bởi N (văn viết)|전쟁[으로 말미암아] 집을 잃었다.|Mất nhà vì chiến tranh.
+dallyeo|T|N에 달려 있다|phụ thuộc vào N|성공은 노력[에 달려 있다].|Thành công phụ thuộc vào nỗ lực.
+gido|T|A/V-기도 하다|cũng có khi, cũng ... (nêu thêm)|가끔 산책을 하[기도 한다].|Thỉnh thoảng cũng đi dạo.
+giman|T|A/V-기만 하다|chỉ toàn, cứ ... thôi|아이가 울[기만 했다].|Đứa bé chỉ khóc.
+neunhan|C|V-는 한|chừng nào còn, miễn là|살아 있[는 한] 잊지 않겠다.|Chừng nào còn sống tôi sẽ không quên.
+mullon|T|N은/는 물론(이고)|N thì đương nhiên, cả ... cũng|평일[은 물론] 주말에도 일한다.|Ngày thường đã đành, cuối tuần cũng làm.
+gada|T|V-아/어 가다[오다]|dần dần V (tiếp diễn đến tương lai / đến hiện tại)|날이 밝[아 온다].|Trời sáng dần.
+naeda|T|V-아/어 내다|làm được V (đạt kết quả bằng nỗ lực)|어려운 일을 [해냈다].|Đã làm được việc khó.
+duda|T|V-아/어 두다|làm V sẵn (để dùng sau)|표를 미리 사 [두었다].|Mua vé sẵn từ trước.
+ji|T|A/V-지|(1) đi với 못하다/않다 phía sau: phủ định; (2) ... chứ không phải ... (đối chiếu)|그것은 사랑이[지] 동정이 아니다.|Đó là tình yêu chứ không phải thương hại.
+doe|C|A/V-(으)되|nhưng (kèm điều kiện, trang trọng)|놀[되] 늦지 마라.|Chơi nhưng đừng về muộn.
+goneun|T|V-고는, V-고서|làm V xong rồi|인사를 하[고는] 나가 버렸다.|Chào xong rồi đi mất.
+godo|C|A/V-고도|mà vẫn; vừa ... lại vừa|알[고도] 모르는 척했다.|Biết mà vẫn giả vờ không biết.
+geon|C|V-건 (간에), N건|dù ... hay, bất kể|누가 하[건] 상관없다.|Ai làm cũng không quan trọng.
+tat|T|N 탓에, A/V-(으)ㄴ/는 탓에|tại, do (kết quả xấu)|비가 온 [탓에] 길이 막혔다.|Tắc đường tại trời mưa.
+deokbun|T|N 덕분에, 덕에|nhờ, nhờ có (kết quả tốt)|친구 [덕분에] 합격했다.|Đỗ nhờ có bạn.
+ttaemun_ida|S|A/V-기 때문이다, N 때문이다|là vì ...|바빴[기 때문이다].|Là vì tôi bận.
+deung|T|N 등(의), A/V-는 등|vân vân; như là|사과, 배 [등] 과일|trái cây như táo, lê
+geuchi|C|N에 그치다|chỉ dừng lại ở N|말[에 그쳐서는] 안 된다.|Không được chỉ dừng ở lời nói.
+rosseo|C|N(으)로써, V-(으)ㅁ으로써|bằng (cách), thông qua việc|대화[로써] 문제를 풀었다.|Giải quyết vấn đề bằng đối thoại.
+deusi|T|A/V-듯(이)|như, giống như thể|땀이 비 오[듯이] 흘렀다.|Mồ hôi chảy như mưa.
+neundeut|T|A-(으)ㄴ/V-는 듯(이), -다는 듯이|như thể là|아무 일 없[다는 듯이] 웃었다.|Cười như thể không có chuyện gì.
+neundeut_n|T|A-(으)ㄴ/V-는 듯한 N|N trông như thể|화가 [난 듯한] 얼굴|gương mặt như đang giận
+reoneun|T|V-(으)려는 N, V-(으)려던 N|N định làm V|떠나[려는] 사람을 잡았다.|Giữ người định ra đi lại.
+eoseoneun|T|V-아서는/어서는 안 되다|không được phép làm V (nhấn mạnh)|포기[해서는 안 된다].|Không được bỏ cuộc.
+su_eopda|C|V-지 않을 수 없다|không thể không V, buộc phải|웃[지 않을 수 없었다].|Không thể không cười.
+ppun|T|A/V-(으)ㄹ 뿐(이다), N뿐이다|chỉ là, chỉ ... mà thôi|최선을 다[할 뿐이다].|Chỉ biết cố hết sức.
+dago|T|A-다고, V-ㄴ/는다고, N(이)라고 + V|rằng, là (nội dung nghĩ, nói, tin)|맞[다고] 생각한다.|Tôi nghĩ là đúng.
+dalla|T|V-아/어 달라고 하다|nhờ (ai) làm V cho mình|도[와 달라고 했다].|Tôi nhờ giúp đỡ.
+hago|S|"..."(이)라고 하다|nói rằng "..." (trực tiếp)|"가자."[라고 했다].|Nói "Đi thôi."
+jocha|C|N조차|ngay cả N cũng (không)|이름[조차] 모른다.|Ngay cả tên cũng không biết.
+namh|T|N(이)나마|dù chỉ là N (cũng tốt)|잠시[나마] 쉬었다.|Nghỉ được dù chỉ chốc lát.
+ran|T|N(이)란|N là (định nghĩa)|행복[이란] 무엇인가?|Hạnh phúc là gì?
+rohaeyeogeum|C|N(으)로 하여금|khiến cho N|학생들[로 하여금] 생각하게 한다.|Khiến học sinh suy nghĩ.
+neungeos_ida|S|V-는 것이다, A-(으)ㄴ 것이다|chính là, là việc ... (nhấn mạnh, giải thích)|결국 이[긴 것이다].|Rốt cuộc là đã thắng.
+ani|S|A/V-는 것이 아니라, N이/가 아니라|không phải là ... mà là|우는 [것이 아니라] 웃는다.|Không phải khóc mà là cười.
+seopuro|T|N에서부터, N(으)로부터|từ N, kể từ N|집[에서부터] 걸어왔다.|Đi bộ từ nhà.
+jacheol|T|V-(으)ㄴ/는 만큼, N만큼|bằng, đến mức; càng ... bấy nhiêu|노력한 [만큼] 결과가 나온다.|Nỗ lực bao nhiêu kết quả bấy nhiêu.
+gadi|T|N마다|mỗi N|사람[마다] 다르다.|Mỗi người mỗi khác.
+nijikka|T|A/V-(으)니|vì, khi ... thì thấy (văn viết)|문을 여[니] 눈이 왔다.|Mở cửa ra thì thấy tuyết rơi.
+goseo|T|V-고서|làm V xong rồi; mà ... (lại)|책을 읽[고서] 울었다.|Đọc sách xong thì khóc.
+euroseo_go|T|V-아/어야만|phải ... thì mới (nhấn mạnh)|가[야만] 한다.|Nhất định phải đi.
+neunsutbakke|S|V-(으)러 가다[오다]|đi / đến để làm V|사진을 찍[으러 갔다].|Đi chụp ảnh.
+jamada|T|N을/를 두고, N을/를 놓고|về, xoay quanh N|이 문제[를 두고] 토론했다.|Tranh luận về vấn đề này.
+hayeo|T|N을/를 대상으로|với đối tượng là N|학생[을 대상으로] 조사했다.|Khảo sát đối tượng là sinh viên.
+jungsim|T|N을/를 중심으로|xoay quanh N, lấy N làm trung tâm|역[을 중심으로] 도시가 커졌다.|Thành phố lớn lên quanh nhà ga.
+batang|C|N을/를 바탕으로|dựa trên N|경험[을 바탕으로] 글을 썼다.|Viết dựa trên trải nghiệm.
+wonjoong|T|A/V-던 중(에), V-는 도중(에)|đang lúc ... thì|집에 가[던 중] 비가 왔다.|Đang về nhà thì mưa.
+iraedo|C|V-(으)ㄴ 이상, V-는 이상|một khi đã ... thì|약속[한 이상] 지켜야 한다.|Một khi đã hứa thì phải giữ.
+nageo|C|V-(으)ㄴ 나머지|vì quá ... nên|긴[장한 나머지] 말을 못 했다.|Vì quá căng thẳng nên không nói được.
+gyeong|T|A/V-(으)ㄹ 경우(에), V-는 경우(에)|trường hợp, nếu|비가 [올 경우] 취소된다.|Trường hợp mưa sẽ bị hủy.
+jeome|C|A-다는 점에서, V-는 점에서|ở điểm, xét về điểm|싸[다는 점에서] 인기가 많다.|Được ưa chuộng ở điểm giá rẻ.
+majeol|T|A/V-기(를) 바라다|mong là, hy vọng|행복하[기 바란다].|Mong bạn hạnh phúc.
+gie|C|A/V-기에|vì, nên; để mà ... thì|혼자 하[기에] 어렵다.|Khó để làm một mình.
+gose|C|A/V-고 보다, -(으)ㄹ 따름이다|chỉ ... mà thôi|감사[할 따름이다].|Chỉ biết cảm ơn.
+boda_geo|T|V-기보다(는)|hơn là làm V, thay vì V|쉬[기보다는] 일한다.|Làm việc hơn là nghỉ.
+eonhu|S|V-(으)ㄴ 뒤(에), V-(으)ㄴ 다음(에)|sau khi làm V|밥을 먹[은 뒤] 산책한다.|Sau khi ăn thì đi dạo.
+gyeolgwa|T|V-(으)ㄴ 결과|kết quả của việc V là|조사[한 결과] 사실이었다.|Kết quả điều tra cho thấy là thật.
+ttara|T|V-(으)ㅁ에 따라(서)|theo việc, khi V thì (thay đổi theo)|기술이 발전[함에 따라] 생활이 변했다.|Công nghệ phát triển kéo theo đời sống thay đổi.
+majuda|S|V-(으)ㄹ게요, V-자|để tôi; hãy cùng (lời hứa, rủ rê)|같이 가[자].|Cùng đi nào.
+danda|C|A/V-는가 하면|trong khi ... thì cũng có|우는 사람이 있[는가 하면] 웃는 사람도 있다.|Có người khóc, cũng có người cười.
+barro|T|N에게서, N한테서|từ N (người)|친구[에게서] 편지가 왔다.|Nhận thư từ bạn.
+doel|T|N이/가 되다|trở thành N|의사[가 되었다].|Trở thành bác sĩ.
+ryeogo_hada|S|V-(으)려고 하다|định, sắp làm V|집에 가[려고 한다].|Định về nhà.
+malgo|T|N 말고|không phải N mà, ngoài N|이것 [말고] 다른 것|không phải cái này mà cái khác
+jeogeuro|B|N적으로|một cách ..., về mặt ... (trạng từ hóa từ có đuôi 적)|적극[적으로] 참여했다.|Đã tham gia một cách tích cực.
+damyeo|T|-다며, -(이)라며, -냐며|vừa nói (rằng) ... vừa; nói rằng ...|괜찮[다며] 웃었다.|Cười và nói rằng không sao.

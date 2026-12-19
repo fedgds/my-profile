@@ -7,7 +7,7 @@ for e in ex:
 eoj=json.load(open('eoj.json',encoding='utf-8'))
 
 D=json.load(open('dict_all.json',encoding='utf-8'))
-for f in sorted(glob.glob('gloss/g*.txt')):
+for f in sorted(glob.glob('gloss/g[0-9]*.txt')):
     for line in open(f,encoding='utf-8'):
         if '=' in line: k,v=line.rstrip('\n').split('=',1); D[k.strip()]=v.strip()
 GR={}
@@ -26,6 +26,6 @@ for ms in eoj.values():
 Dsub={k:D[k] for k in used if k in D}
 for line in open('gloss/tagged.txt',encoding='utf-8'):
     if '=' in line: k,v=line.rstrip('\n').split('=',1); Dsub[k]=v
-open('../topik-exams.js','w',encoding='utf-8').write('// TOPIK II 읽기 – đề chính thức từ topik.go.kr (기출문제), kỳ 64, 83, 91, 96, 102\nconst TOPIK_EXAMS='+json.dumps(ex,ensure_ascii=False,separators=(',',':'))+';\n')
+open('../topik-exams.js','w',encoding='utf-8').write('// TOPIK II 읽기 – đề chính thức từ topik.go.kr (기출문제), kỳ 64, 83, 91, 96, 102; own:true = đề luyện tự soạn\nconst TOPIK_EXAMS='+json.dumps(ex,ensure_ascii=False,separators=(',',':'))+';\n')
 open('../topik-dict.js','w',encoding='utf-8').write('// Phân tích hình vị (Kiwi) + nghĩa tiếng Việt cho từ trong đề TOPIK II\nconst TOPIK_EOJ='+json.dumps(E,ensure_ascii=False,separators=(',',':'))+';\nconst TOPIK_DICT='+json.dumps(Dsub,ensure_ascii=False,separators=(',',':'))+';\nconst TOPIK_GRAM='+json.dumps(GR,ensure_ascii=False,separators=(',',':'))+';\n')
 print('dict',len(Dsub),'eoj',len(E),'gram',len(GR))
