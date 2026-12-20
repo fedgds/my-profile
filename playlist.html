@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0906">
 <title>Amber — Trình phát nhạc</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
@@ -382,20 +383,133 @@ input[type="range"]::-moz-range-thumb{
 }
 .playlist-toggle svg{ width:18px; height:18px; }
 
-@media (max-width: 860px){
-  .app{ grid-template-columns:1fr; }
-  .playlist-panel{
-    position:fixed;
-    top:0; right:0;
-    width:min(320px, 84vw);
-    height:100%;
-    transform:translateX(100%);
-    transition:transform .28s ease;
-    box-shadow:-10px 0 30px rgba(0,0,0,.4);
+.pl-title, .pl-artist{ display:block; }
+#playlistCount{ margin-left:6px; font-family:var(--font-mono); font-size:.75rem; font-weight:400; color:var(--text-muted); }
+.playlist-close, .playlist-backdrop{ display:none; }
+#waveCanvas{ touch-action:none; } /* kéo tua không làm cuộn trang */
+
+/* ===== Điện thoại / máy tính bảng dọc ===== */
+@media (max-width: 860px), (max-height: 480px) and (orientation: landscape){
+  button, .playlist-item, #waveCanvas{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  #waveCanvas{ touch-action:none; }
+  .app{ grid-template-columns:minmax(0, 1fr); height:100vh; height:100dvh; }
+  .stage{
+    --gut:24px;
+    justify-content:flex-start;
+    gap:clamp(12px, 2.4dvh, 24px);
+    padding:calc(16px + env(safe-area-inset-top)) var(--gut) calc(84px + env(safe-area-inset-bottom));
   }
-  .playlist-panel.open{ transform:translateX(0); }
-  .playlist-toggle{ display:flex; }
-  .stage{ padding:60px 18px 28px; }
+  .stage > *{ flex-shrink:0; }
+  .glow-orb{ width:120vw; height:120vw; top:0; }
+  .disc-wrap{ /* co theo phần chiều cao còn lại để mọi nút luôn nằm trong màn hình */
+    --rest:482px;
+    --size:clamp(96px, calc(100dvh - var(--rest) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), min(84vw, 42dvh, 420px));
+    width:var(--size); height:var(--size); margin-top:auto;
+  }
+  .track-meta{ width:100%; }
+  #trackTitle{ /* tên dài xuống 2 dòng thay vì bị cắt */
+    font-size:clamp(1.35rem, 6vw, 1.8rem);
+    white-space:normal;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  }
+  #trackArtist:empty{ display:none; }
+  .waveform-wrap{ width:100%; max-width:560px; }
+  #waveCanvas{ height:52px; }
+  .time-row{ font-size:.8rem; }
+
+  /* Hàng 1: lùi/phát/tới. Hàng 2: ngẫu nhiên – phát chồng – lặp lại */
+  .controls{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    justify-items:center;
+    row-gap:clamp(8px, 1.6dvh, 16px);
+    column-gap:0;
+    width:100%; max-width:400px;
+  }
+  .icon-btn{ width:48px; height:48px; color:var(--text-primary); }
+  .icon-btn svg{ width:24px; height:24px; }
+  .play-btn{ width:68px; height:68px; }
+  .play-btn svg{ width:28px; height:28px; }
+  #prevBtn, #back15Btn, #playBtn, #fwd15Btn, #nextBtn{ grid-row:1; }
+  #shuffleBtn{ grid-row:2; grid-column:1; }
+  #repeatBtn{ grid-row:2; grid-column:5; }
+  #shuffleBtn, #repeatBtn{ color:var(--text-muted); }
+  #shuffleBtn svg, #repeatBtn svg{ width:21px; height:21px; }
+  #shuffleBtn.active, #repeatBtn.active{ color:var(--amber-bright); background:rgba(232,167,82,.14); }
+  .controls .mix-btn{ grid-row:2; grid-column:2 / 5; align-self:center; }
+  .mix-wrap{ margin:0 0 auto; }
+  .mix-note{ font-size:.78rem; min-height:2.9em; }
+
+  /* Danh sách phát: bảng trượt từ dưới lên */
+  .playlist-toggle{
+    display:flex; gap:10px;
+    top:auto; right:var(--gut, 24px); left:var(--gut, 24px);
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    width:auto; max-width:400px; margin:0 auto; height:52px;
+    border-radius:16px;
+    z-index:2;
+    font-size:.95rem; font-weight:500;
+  }
+  .playlist-backdrop{
+    display:block; position:fixed; inset:0; z-index:25;
+    background:rgba(0,0,0,.6);
+    opacity:0; visibility:hidden;
+    transition:opacity .25s ease, visibility .25s;
+  }
+  .playlist-panel{
+    position:fixed; z-index:30;
+    left:0; right:0; bottom:0;
+    height:auto; max-height:78dvh;
+    border:1px solid var(--line); border-bottom:none;
+    border-radius:22px 22px 0 0;
+    transform:translateY(100%);
+    visibility:hidden;
+    transition:transform .28s ease, visibility .28s;
+    box-shadow:0 -10px 40px rgba(0,0,0,.5);
+  }
+  .playlist-panel.open{ transform:none; visibility:visible; }
+  .playlist-backdrop.open{ opacity:1; visibility:visible; }
+  .playlist-header{ padding:10px 10px 10px 20px; }
+  .playlist-header h2{ font-size:1.1rem; }
+  .playlist-close{
+    display:flex; align-items:center; justify-content:center;
+    width:48px; height:48px; border:none; border-radius:50%;
+    background:none; color:var(--text-primary);
+  }
+  .playlist-close svg{ width:24px; height:24px; }
+  .playlist-list{ padding:8px 10px calc(16px + env(safe-area-inset-bottom)); }
+  .playlist-item{ min-height:56px; padding:4px 2px 4px 10px; }
+  .pl-index{ width:26px; font-size:.82rem; color:var(--text-muted); display:flex; justify-content:center; }
+  .pl-title{ font-size:1rem; }
+  .pl-artist{ font-size:.82rem; margin-top:2px; }
+  .pl-remove{ width:44px; height:44px; opacity:1; color:var(--text-muted); }
+  .pl-remove svg{ width:16px; height:16px; }
+}
+
+@media (max-width: 860px) and (max-height: 720px){
+  .eyebrow{ display:none; }
+  .disc-wrap{ --rest:456px; }
+}
+
+/* Điện thoại dùng nút âm lượng của máy (iPhone không cho trang web chỉnh âm lượng) */
+@media (max-width: 860px) and (pointer: coarse), (max-height: 480px) and (pointer: coarse){ .volume-row{ display:none; } }
+
+/* Điện thoại xoay ngang: đĩa bên trái, điều khiển bên phải */
+@media (max-height: 480px) and (orientation: landscape){
+  .app{ grid-template-columns:minmax(0, 1fr); height:100dvh; }
+  .stage{
+    display:grid; grid-template-columns:auto minmax(0, 1fr);
+    align-content:center; justify-items:center; gap:6px 28px;
+    padding:8px calc(24px + env(safe-area-inset-right)) 8px calc(24px + env(safe-area-inset-left));
+  }
+  .disc-wrap{ grid-column:1; grid-row:1 / 6; width:min(36vw, 60dvh); height:min(36vw, 60dvh); margin:0; align-self:start; }
+  .track-meta, .waveform-wrap, .controls, .mix-wrap, .volume-row{ grid-column:2; }
+  .eyebrow, .mix-note{ display:none; }
+  .glow-orb{ width:60vw; height:100dvh; }
+  #trackTitle{ font-size:1.25rem; -webkit-line-clamp:1; }
+  #waveCanvas{ height:36px; }
+  .playlist-toggle{ left:calc(24px + env(safe-area-inset-left)); right:auto; width:min(36vw, 60dvh); margin:0; bottom:calc(12px + env(safe-area-inset-bottom)); height:44px; }
+  .playlist-panel{ max-height:92dvh; }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -463,22 +577,27 @@ input[type="range"]::-moz-range-thumb{
       <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng">
     </div>
 
-    <div class="mix-wrap">
+    <div class="mix-wrap" id="mixWrap">
       <button class="mix-btn" id="mixBtn" type="button" aria-pressed="false" aria-describedby="mixNote">Phát chồng: Tắt</button>
       <p class="mix-note" id="mixNote"></p>
     </div>
   </main>
 
+  <div class="playlist-backdrop" id="playlistBackdrop"></div>
   <aside class="playlist-panel" id="playlistPanel">
     <div class="playlist-header">
-      <h2>Danh sách phát</h2>
+      <h2>Danh sách phát <span id="playlistCount"></span></h2>
+      <button class="playlist-close" id="playlistClose" type="button" aria-label="Đóng danh sách phát">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
     </div>
     <ul class="playlist-list" id="playlistList"></ul>
     <p class="empty-hint" id="emptyHint">Chưa có bài hát nào.</p>
   </aside>
 
-  <button class="playlist-toggle" id="playlistToggle" aria-label="Mở danh sách phát">
+  <button class="playlist-toggle" id="playlistToggle" aria-expanded="false" aria-controls="playlistPanel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+    <span class="toggle-text">Danh sách phát</span>
   </button>
 </div>
 
@@ -493,25 +612,27 @@ input[type="range"]::-moz-range-thumb{
   // Chỉ cần chỉnh sửa mảng này để thêm/bớt bài hát.
   // =====================================================================
   const MUSIC_FOLDER = 'music/';
-  const MANUAL_TRACK_FILES = [
-    'anh_nho_ra.mp3',
-    'binh_yen.mp3',
-    'bong_hoa_dep_nhat.mp3',
-    'buoc_qua_mua_co_don.mp3',
-    'buoc_qua_nhau.mp3',
-    'buon_thi_cu_khoc_di.mp3',
-    'doan_ket_moi.mp3',
-    'duong_toi_cho_em_ve.mp3',
-    'giac_mo_trua.mp3',
-    'i_really_want_to_stay_at_your_house.mp3',
-    'khong_sao_ma_em_day_roi.mp3',
-    'MASHUP-Scars-to-your-beautiful_x_Umbrella_x_Something-just-like-this.mp3',
-    'mua_mua_ay.mp3',
-    'nang_tho.mp3',
-    'nang_tho_xu_hue.mp3',
-    'neu_nhung_tiec_nuoi.mp3',
-    'nhung_loi_hua_bo_quen.mp3',
-    'thang_dien.mp3',
+  const TRACKS = [ // artist: không bắt buộc
+    { file: 'anh_nho_ra.mp3', title: 'Anh Nhớ Ra' },
+    { file: 'binh_yen.mp3', title: 'Bình Yên' },
+    { file: 'bong_hoa_dep_nhat.mp3', title: 'Bông Hoa Đẹp Nhất' },
+    { file: 'buoc_qua_mua_co_don.mp3', title: 'Bước Qua Mùa Cô Đơn' },
+    { file: 'buoc_qua_nhau.mp3', title: 'Bước Qua Nhau' },
+    { file: 'buon_thi_cu_khoc_di.mp3', title: 'Buồn Thì Cứ Khóc Đi' },
+    { file: 'doan_ket_moi.mp3', title: 'Đoạn Kết Mới' },
+    { file: 'duong_toi_cho_em_ve.mp3', title: 'Đường Tôi Chở Em Về' },
+    { file: 'giac_mo_trua.mp3', title: 'Giấc Mơ Trưa' },
+    { file: 'i_really_want_to_stay_at_your_house.mp3', title: 'I Really Want to Stay at Your House' },
+    { file: 'khong_sao_ma_em_day_roi.mp3', title: 'Không Sao Mà, Em Đây Rồi' },
+    { file: 'MASHUP-Scars-to-your-beautiful_x_Umbrella_x_Something-just-like-this.mp3', title: 'Scars to Your Beautiful x Umbrella x Something Just Like This' },
+    { file: 'mua_mua_ay.mp3', title: 'Mùa Mưa Ấy' },
+    { file: 'nang_tho.mp3', title: 'Nàng Thơ' },
+    { file: 'nang_tho_xu_hue.mp3', title: 'Nàng Thơ Xứ Huế' },
+    { file: 'neu_nhung_tiec_nuoi.mp3', title: 'Nếu Những Tiếc Nuối' },
+    { file: 'nhung_loi_hua_bo_quen.mp3', title: 'Những Lời Hứa Bỏ Quên' },
+    { file: 'thang_dien.mp3', title: 'Thằng Điên' },
+    { file: '10_ngan_nam.mp3', title: '10 Ngàn Năm', artist: 'PC · Prod. Duckie' },
+    { file: 'cry_for_me.mp3', title: 'Cry for Me', artist: 'Michita ft. 愛海' },
   ];
 
   // ---------- DOM ----------
@@ -743,17 +864,17 @@ input[type="range"]::-moz-range-thumb{
 
   // ---------- Playlist management ----------
 
-  // Nạp danh sách nhạc cố định từ thư mục /music (MANUAL_TRACK_FILES).
+  // Nạp danh sách nhạc cố định từ thư mục /music (TRACKS).
   // Lưu ý: cần chạy trang qua một máy chủ web cục bộ (vd: `python -m http.server`)
   // vì trình duyệt thường chặn fetch() khi mở trực tiếp file HTML (file://).
   function loadManualTracks(){
     let peaksQueue = Promise.resolve();
-    MANUAL_TRACK_FILES.forEach(filename => {
+    TRACKS.forEach(item => {
       const track = {
         file: null,
-        url: MUSIC_FOLDER + filename,
-        name: niceName(filename),
-        artist: 'Thư viện nhạc',
+        url: MUSIC_FOLDER + item.file,
+        name: item.title || niceName(item.file),
+        artist: item.artist || '',
         duration: 0,
         peaks: defaultPeaks(72)
       };
@@ -799,6 +920,7 @@ input[type="range"]::-moz-range-thumb{
   function renderPlaylist(){
     playlistList.innerHTML = '';
     emptyHint.style.display = playlist.length ? 'none' : 'block';
+    document.getElementById('playlistCount').textContent = playlist.length;
 
     playlist.forEach((track, i) => {
       const li = document.createElement('li');
@@ -811,7 +933,7 @@ input[type="range"]::-moz-range-thumb{
         '<span class="pl-index">' + (i === currentIndex && isPlaying ? eqIconSvg() : (i + 1)) + '</span>' +
         '<span class="pl-info">' +
           '<span class="pl-title">' + escapeHtml(track.name) + '</span>' +
-          '<span class="pl-artist">' + escapeHtml(track.artist) + '</span>' +
+          (track.artist ? '<span class="pl-artist">' + escapeHtml(track.artist) + '</span>' : '') +
         '</span>' +
         '<button class="pl-remove" aria-label="Xoá khỏi danh sách" title="Xoá">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
@@ -1052,8 +1174,8 @@ input[type="range"]::-moz-range-thumb{
     if (wasPlaying) playTrack();
     mixBtn.setAttribute('aria-pressed', String(on));
     mixBtn.textContent = 'Phát chồng: ' + (on ? 'Bật' : 'Tắt');
-    mixNote.textContent = !on ? 'Bật để nghe cùng lúc với âm thanh của web/app khác.'
-      : hasAudioSession ? 'Đang trộn tiếng. Tắt chế độ im lặng; muốn nghe khi khoá màn hình thì tắt nút này.'
+    mixNote.textContent = !on ? 'Bật để nghe cùng lúc với âm thanh khác.'
+      : hasAudioSession ? 'Đang trộn tiếng. Nên tắt khi khoá máy hoặc sang app khác.'
       : 'Đang trộn tiếng. Muốn điều khiển nhạc ở màn hình khoá thì tắt nút này.';
     try{ localStorage.setItem(MIX_KEY, on ? '1' : '0'); } catch(e){ /* chế độ riêng tư */ }
   }
@@ -1086,15 +1208,38 @@ input[type="range"]::-moz-range-thumb{
   audioEl.volume = parseFloat(volumeSlider.value);
 
   // ---------- Mobile playlist toggle ----------
-  playlistToggle.addEventListener('click', () => {
-    const open = playlistPanel.classList.toggle('open');
-    playlistToggle.setAttribute('aria-label', open ? 'Đóng danh sách phát' : 'Mở danh sách phát');
-  });
+  const playlistBackdrop = document.getElementById('playlistBackdrop');
+  const playlistClose = document.getElementById('playlistClose');
+  function setPlaylistOpen(open){
+    playlistPanel.classList.toggle('open', open);
+    playlistBackdrop.classList.toggle('open', open);
+    playlistToggle.setAttribute('aria-expanded', String(open));
+    if (open){
+      const current = playlistList.querySelector('.playing');
+      if (current) current.scrollIntoView({ block: 'center' });
+      playlistClose.focus({ preventScroll: true });
+    } else {
+      playlistToggle.focus({ preventScroll: true });
+    }
+  }
+  playlistToggle.addEventListener('click', () => setPlaylistOpen(true));
+  playlistClose.addEventListener('click', () => setPlaylistOpen(false));
+  playlistBackdrop.addEventListener('click', () => setPlaylistOpen(false));
+
+  // Trên màn hình nhỏ, nút Phát chồng nằm cùng hàng với ngẫu nhiên / lặp lại
+  const smallScreen = window.matchMedia('(max-width: 860px), (max-height: 480px) and (orientation: landscape)');
+  function placeMixBtn(){
+    if (smallScreen.matches) repeatBtn.before(mixBtn);
+    else document.getElementById('mixWrap').prepend(mixBtn);
+  }
+  smallScreen.addEventListener('change', placeMixBtn);
+  placeMixBtn();
 
   // ---------- Keyboard shortcuts ----------
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
-    if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+    if (e.code === 'Escape' && playlistPanel.classList.contains('open')) setPlaylistOpen(false);
+    else if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
     else if (e.shiftKey && e.code === 'ArrowRight'){ skipSeconds(15); }
     else if (e.shiftKey && e.code === 'ArrowLeft'){ skipSeconds(-15); }
     else if (e.code === 'ArrowRight'){ audioEl.currentTime = Math.min(audioEl.duration || 0, audioEl.currentTime + 5); }
@@ -1286,6 +1431,7 @@ input[type="range"]::-moz-range-thumb{
   });
   waveCanvas.addEventListener('pointermove', (e) => { if (seeking) seekFromClientX(e.clientX); });
   waveCanvas.addEventListener('pointerup', () => { seeking = false; });
+  waveCanvas.addEventListener('pointercancel', () => { seeking = false; });
   waveCanvas.addEventListener('keydown', (e) => {
     const duration = audioEl.duration || 0;
     if (!duration) return;
