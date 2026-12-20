@@ -219,6 +219,14 @@ input[type="range"]{ font-family:inherit; }
 .icon-btn:active{ transform:scale(.92); }
 .icon-btn.active{ color:var(--amber-bright); }
 .icon-btn svg{ width:18px; height:18px; }
+.mix-wrap{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:14px; }
+.mix-btn{
+  min-height:44px; padding:0 18px; border-radius:22px; cursor:pointer;
+  font:inherit; font-size:13px; color:var(--text-muted);
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
+}
+.mix-btn[aria-pressed="true"]{ color:#1a1310; background:#FFC773; border-color:#FFC773; font-weight:600; }
+.mix-note{ margin:0; max-width:320px; font-size:12px; line-height:1.45; text-align:center; color:var(--text-muted); }
 
 .play-btn{
   width:58px;
@@ -454,6 +462,11 @@ input[type="range"]::-moz-range-thumb{
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zM16.5 12a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12z"></path></svg>
       <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng">
     </div>
+
+    <div class="mix-wrap">
+      <button class="mix-btn" id="mixBtn" type="button" aria-pressed="false" aria-describedby="mixNote">Phát chồng: Tắt</button>
+      <p class="mix-note" id="mixNote"></p>
+    </div>
   </main>
 
   <aside class="playlist-panel" id="playlistPanel">
@@ -503,7 +516,8 @@ input[type="range"]::-moz-range-thumb{
 
   // ---------- DOM ----------
   const app = document.getElementById('app');
-  const audioEl = document.getElementById('audioEl');
+  const nativeAudio = document.getElementById('audioEl');
+  let audioEl = nativeAudio; // trình phát đang dùng: thẻ <audio>, hoặc webPlayer khi bật "Phát chồng"
   const bgCanvas = document.getElementById('bgCanvas');
   const ringCanvas = document.getElementById('ringCanvas');
   const waveCanvas = document.getElementById('waveCanvas');
@@ -552,6 +566,116 @@ input[type="range"]::-moz-range-thumb{
     const AC = window.AudioContext || window.webkitAudioContext;
     decodeCtx = new AC();
     return decodeCtx;
+  }
+
+  // ---------- Phát chồng (không bị âm thanh của app/web khác ngắt) ----------
+  // Thẻ <audio> chiếm quyền phát âm thanh của máy, nên app khác phát tiếng là nó bị dừng.
+  // - Safari iOS (có navigator.audioSession): đặt kiểu 'ambient' để được trộn tiếng.
+  // - Trình duyệt khác (Chrome Android): phát qua Web Audio, vốn không xin audio focus.
+  // Đổi lại: không có điều khiển trên màn hình khoá, và máy có thể tắt tiếng khi trang chạy nền.
+  const hasAudioSession = 'audioSession' in navigator;
+  const MIX_KEY = 'amber-mix';
+  let mixMode = false;
+
+  // Trình phát Web Audio, có cùng giao diện với phần của thẻ <audio> mà trang này dùng.
+  class WebPlayer extends EventTarget {
+    constructor(){
+      super();
+      this.ctx = null; this.gain = null; this.buffer = null; this.node = null;
+      this.offset = 0; this.startedAt = 0; this.paused = true; this.playbackRate = 1;
+      this._src = ''; this._vol = 1; this._token = 0; this._loading = null;
+    }
+    _ensure(){
+      if (this.ctx) return;
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.gain = this.ctx.createGain();
+      this.gain.gain.value = this._vol;
+      this.gain.connect(this.ctx.destination);
+      this.ctx.addEventListener('statechange', () => {
+        if (!this.paused && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+      });
+    }
+    get src(){ return this._src; }
+    set src(url){
+      this._stopNode();
+      this._src = url; this.buffer = null; this.offset = 0; this.paused = true;
+      this._loading = null; this._token++;
+    }
+    removeAttribute(name){ if (name === 'src') this.src = ''; }
+    get duration(){ return this.buffer ? this.buffer.duration : NaN; }
+    get volume(){ return this._vol; }
+    set volume(v){ this._vol = v; if (this.gain) this.gain.gain.value = v; }
+    get currentTime(){
+      if (!this.node) return this.offset;
+      return Math.min(this.duration, this.offset + this.ctx.currentTime - this.startedAt);
+    }
+    set currentTime(t){
+      const wasRunning = !!this.node;
+      this._stopNode();
+      this.offset = Math.max(0, this.buffer ? Math.min(t, this.duration) : t);
+      if (wasRunning) this._startNode();
+      this.dispatchEvent(new Event('seeked'));
+    }
+    _load(){
+      if (this.buffer || this._loading || !this._src) return this._loading || Promise.resolve();
+      this._ensure();
+      const token = this._token;
+      this._loading = fetch(this._src)
+        .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+        .then(data => this.ctx.decodeAudioData(data))
+        .then(buffer => {
+          if (token !== this._token) return; // đã chuyển sang bài khác
+          this.buffer = buffer;
+          this.dispatchEvent(new Event('loadedmetadata'));
+        })
+        .catch(() => {
+          if (token !== this._token) return;
+          this._loading = null; this.paused = true;
+          this.dispatchEvent(new Event('error'));
+        });
+      return this._loading;
+    }
+    play(){
+      this._ensure();
+      this.paused = false;
+      this.ctx.resume().catch(() => {});
+      const token = this._token;
+      return this._load().then(() => {
+        if (token === this._token && !this.paused && !this.node && this.buffer) this._startNode();
+      });
+    }
+    pause(){
+      if (this.paused) return;
+      this._stopNode();
+      this.paused = true;
+    }
+    _startNode(){
+      const node = this.ctx.createBufferSource();
+      node.buffer = this.buffer;
+      node.connect(this.gain);
+      node.onended = () => {
+        if (this.node !== node) return; // bị dừng do tua/tạm dừng, không phải hết bài
+        this.node = null; this.offset = this.duration; this.paused = true;
+        this.dispatchEvent(new Event('ended'));
+      };
+      if (this.offset >= this.duration) this.offset = 0;
+      this.startedAt = this.ctx.currentTime;
+      this.node = node;
+      node.start(0, this.offset);
+    }
+    _stopNode(){
+      if (!this.node) return;
+      const node = this.node;
+      this.offset = this.currentTime;
+      this.node = null;
+      node.stop(); node.disconnect();
+    }
+  }
+  const webPlayer = new WebPlayer();
+
+  // Nghe sự kiện của cả hai trình phát, chỉ xử lý cái đang dùng
+  function onAudio(type, fn){
+    [nativeAudio, webPlayer].forEach(p => p.addEventListener(type, () => { if (p === audioEl) fn(); }));
   }
 
   // ---------- Hiệu ứng sóng/vòng tròn giả lập (không phụ thuộc AnalyserNode) ----------
@@ -623,6 +747,7 @@ input[type="range"]::-moz-range-thumb{
   // Lưu ý: cần chạy trang qua một máy chủ web cục bộ (vd: `python -m http.server`)
   // vì trình duyệt thường chặn fetch() khi mở trực tiếp file HTML (file://).
   function loadManualTracks(){
+    let peaksQueue = Promise.resolve();
     MANUAL_TRACK_FILES.forEach(filename => {
       const track = {
         file: null,
@@ -634,7 +759,8 @@ input[type="range"]::-moz-range-thumb{
       };
       playlist.push(track);
       // Tính waveform ở nền, không chặn giao diện
-      computePeaksUrl(track.url).then(p => { track.peaks = p; });
+      // (lần lượt từng bài: giải mã cả danh sách cùng lúc tốn rất nhiều RAM trên điện thoại)
+      peaksQueue = peaksQueue.then(() => computePeaksUrl(track.url)).then(p => { track.peaks = p; });
     });
 
     renderPlaylist();
@@ -797,8 +923,9 @@ input[type="range"]::-moz-range-thumb{
   }
 
   function pauseTrack(){
+    interrupted = false;
+    isPlaying = false; // đặt trước pause() để không bị hiểu là hệ điều hành ngắt nhạc
     audioEl.pause();
-    isPlaying = false;
     setPlayingUI(false);
     if (hasMediaSession) navigator.mediaSession.playbackState = 'paused';
   }
@@ -844,7 +971,7 @@ input[type="range"]::-moz-range-thumb{
     loadTrack(pickNextIndex(-1), true);
   }
 
-  audioEl.addEventListener('ended', () => {
+  onAudio('ended', () => {
     if (repeatMode === 'one'){
       audioEl.currentTime = 0;
       playTrack();
@@ -856,21 +983,84 @@ input[type="range"]::-moz-range-thumb{
     }
   });
 
-  audioEl.addEventListener('loadedmetadata', () => {
+  onAudio('loadedmetadata', () => {
     if (playlist[currentIndex]) playlist[currentIndex].duration = audioEl.duration;
     durTimeEl.textContent = fmtTime(audioEl.duration);
     updateMediaSessionPositionState();
   });
 
-  audioEl.addEventListener('timeupdate', updateMediaSessionPositionState);
-  audioEl.addEventListener('seeked', updateMediaSessionPositionState);
+  onAudio('timeupdate', updateMediaSessionPositionState);
+  onAudio('seeked', updateMediaSessionPositionState);
 
-  audioEl.addEventListener('error', () => {
+  onAudio('error', () => {
     // Nếu file nhạc không tồn tại / đường dẫn sai, không chặn toàn bộ trình phát
     if (playlist[currentIndex]){
       trackArtist.textContent = 'Không tải được file: ' + playlist[currentIndex].url;
     }
   });
+
+  // Hệ điều hành tự dừng/phát lại nhạc (cuộc gọi, app khác…): cập nhật nút cho đúng,
+  // và nếu đang bật Phát chồng thì tự phát tiếp.
+  let interrupted = false;
+  function tryResume(){
+    if (!interrupted || !mixMode) return;
+    const p = audioEl.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+  onAudio('pause', () => {
+    if (!isPlaying || audioEl.ended || !audioEl.paused) return; // người dùng bấm dừng, hoặc hết bài
+    interrupted = true;
+    isPlaying = false;
+    setPlayingUI(false);
+    if (hasMediaSession) navigator.mediaSession.playbackState = 'paused';
+    if (mixMode) setTimeout(tryResume, 1000);
+  });
+  onAudio('play', () => {
+    if (audioEl.paused) return;
+    interrupted = false;
+    if (isPlaying) return;
+    isPlaying = true;
+    setPlayingUI(true);
+    if (hasMediaSession) navigator.mediaSession.playbackState = 'playing';
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tryResume(); });
+
+  // ---------- Nút Phát chồng ----------
+  const mixBtn = document.getElementById('mixBtn');
+  const mixNote = document.getElementById('mixNote');
+  function setMixMode(on){
+    const wasPlaying = isPlaying;
+    const time = audioEl.currentTime;
+    audioEl.pause();
+    mixMode = on;
+    interrupted = false;
+    if (hasAudioSession){
+      try{ navigator.audioSession.type = on ? 'ambient' : 'auto'; } catch(e){ /* bản iOS cũ */ }
+    } else {
+      const next = on ? webPlayer : nativeAudio;
+      if (next !== audioEl){
+        audioEl.removeAttribute('src');
+        if (audioEl === nativeAudio) nativeAudio.load(); // nhả quyền phát âm thanh của máy
+        audioEl = next;
+        audioEl.volume = parseFloat(volumeSlider.value);
+        if (playlist[currentIndex]){
+          audioEl.src = playlist[currentIndex].url;
+          audioEl.currentTime = time;
+        }
+      }
+    }
+    if (wasPlaying) playTrack();
+    mixBtn.setAttribute('aria-pressed', String(on));
+    mixBtn.textContent = 'Phát chồng: ' + (on ? 'Bật' : 'Tắt');
+    mixNote.textContent = !on ? 'Bật để nghe cùng lúc với âm thanh của web/app khác.'
+      : hasAudioSession ? 'Đang trộn tiếng. Tắt chế độ im lặng; muốn nghe khi khoá màn hình thì tắt nút này.'
+      : 'Đang trộn tiếng. Muốn điều khiển nhạc ở màn hình khoá thì tắt nút này.';
+    try{ localStorage.setItem(MIX_KEY, on ? '1' : '0'); } catch(e){ /* chế độ riêng tư */ }
+  }
+  mixBtn.addEventListener('click', () => setMixMode(!mixMode));
+  let savedMix = false;
+  try{ savedMix = localStorage.getItem(MIX_KEY) === '1'; } catch(e){ /* chế độ riêng tư */ }
+  setMixMode(savedMix);
 
   playBtn.addEventListener('click', togglePlay);
   nextBtn.addEventListener('click', nextTrack);
