@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Luyện đề TOPIK II · Đọc</title>
+<title>Luyện đề TOPIK II</title>
 <style>
 :root { --bg:#0f0f1a; --card:#1a1a2e; --card2:#16213e; --border:#2d2d44; --text:#e6e6ee; --text2:#9a9ab0; --text3:#62627a; --accent1:#6c5ce7; --accent2:#fd79a8; --green:#00b894; --red:#e17055; --yellow:#fdcb6e; --blue:#74b9ff; --safe-b:env(safe-area-inset-bottom,0px); --fs:1.05rem; }
 [data-theme="light"] { --bg:#f3f3f8; --card:#fff; --card2:#f1f1f8; --border:#e2e2ee; --text:#1a1a2e; --text2:#5d5d72; --text3:#9a9ab0; }
@@ -174,6 +174,32 @@ button { cursor:pointer; touch-action:manipulation; -webkit-user-select:none; us
 .switch input:checked + span { background:var(--accent1); }
 .switch input:checked + span::after { transform:translateX(18px); }
 
+/* Writing 51–53 */
+.wr-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+.wr-row .btn small { display:block; font-weight:400; font-size:.72rem; color:var(--text2); margin-top:2px; }
+.wr-row .btn.done { border-color:var(--green); } .wr-row .btn.done small { color:var(--green); }
+.wr-text { white-space:pre-line; }
+.wr-kind { font-size:.75rem; font-weight:700; color:var(--accent1); margin-bottom:8px; }
+.wr-lab { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+.wr-lab b { font-size:1.2rem; color:var(--accent2); flex-shrink:0; }
+.wr-in { width:100%; min-width:0; min-height:48px; padding:10px 12px; border-radius:12px; border:2px solid var(--border); background:var(--card); color:var(--text); font:inherit; font-size:max(16px,var(--fs)); }
+.wr-in:focus { outline:none; border-color:var(--accent1); }
+textarea.wr-in { min-height:220px; line-height:1.8; resize:vertical; display:block; }
+.wr-ans { padding:12px 14px; border-radius:14px; background:var(--card2); border-left:4px solid var(--green); margin-bottom:8px; }
+.wr-ans .a { font-weight:700; font-size:1.02rem; line-height:1.6; } .wr-ans .alt { font-size:.86rem; color:var(--text2); line-height:1.6; }
+.wr-ans .y { font-size:.86rem; line-height:1.55; margin-top:6px; } .wr-ans .st { font-size:.82rem; font-weight:700; margin-bottom:4px; }
+.wr-vi { font-size:.9rem; line-height:1.6; color:var(--text2); }
+.wr-sec { font-weight:700; font-size:.95rem; margin:18px 0 8px; }
+.wr-cnt { display:flex; justify-content:space-between; gap:8px; font-size:.82rem; color:var(--text2); margin:6px 2px 12px; }
+.wr-check { display:grid; gap:6px; margin-bottom:10px; } .wr-check div { padding:9px 12px; border-radius:10px; background:var(--card2); font-size:.86rem; line-height:1.45; }
+.chart { margin-bottom:14px; } .chart h5 { font-size:.86rem; margin-bottom:8px; }
+.chart .bar { display:grid; grid-template-columns:minmax(96px,34%) 1fr; gap:8px; align-items:center; font-size:.8rem; margin-bottom:6px; }
+.chart .bar i { display:block; height:16px; border-radius:4px; background:var(--accent1); min-width:3px; } .chart .bar div { display:flex; align-items:center; gap:6px; } .chart .bar b { white-space:nowrap; }
+.chart table { width:100%; border-collapse:collapse; font-size:.84rem; text-align:center; } .chart td { border:1px solid var(--border); padding:7px 4px; }
+.wr-note { font-size:.86rem; line-height:1.6; padding:8px 12px; background:var(--card2); border-radius:10px; margin-top:6px; } .wr-note b { color:var(--accent2); margin-right:6px; }
+.wr-tpl { font-size:.88rem; line-height:1.7; } .wr-tpl p { margin-bottom:8px; } .wr-tpl b { color:var(--accent1); }
+a.btn { display:flex; align-items:center; justify-content:center; text-decoration:none; }
+
 .toast { position:fixed; left:50%; bottom:calc(90px + var(--safe-b)); transform:translateX(-50%) translateY(150px); z-index:100; background:var(--green); color:#fff; padding:10px 18px; border-radius:12px; font-size:.86rem; font-weight:600; transition:transform .25s; max-width:calc(100% - 32px); text-align:center; }
 .toast.show { transform:translateX(-50%) translateY(0); }
 .toast.err { background:var(--red); }
@@ -184,7 +210,7 @@ button { cursor:pointer; touch-action:manipulation; -webkit-user-select:none; us
 <header class="top">
   <div class="top-in">
     <a class="icon-btn" id="backBtn" href="index.html" title="Về Korean Quiz">←</a>
-    <div class="top-title"><h1 id="topTitle">Luyện đề TOPIK II · Đọc</h1><p id="topSub">Chạm từ: xem nghĩa · gạch nét đứt: ngữ pháp</p></div>
+    <div class="top-title"><h1 id="topTitle">Luyện đề TOPIK II</h1><p id="topSub">Chạm từ: xem nghĩa · gạch nét đứt: ngữ pháp</p></div>
     <div class="timer" id="timer">70:00</div>
     <button class="icon-btn" id="navBtn" title="Danh sách câu" onclick="openSheet('navSheet')" style="display:none">▦</button>
     <button class="icon-btn" title="Cài đặt" onclick="openSheet('setSheet')">Aa</button>
@@ -195,12 +221,14 @@ button { cursor:pointer; touch-action:manipulation; -webkit-user-select:none; us
   <div class="seg" id="homeSeg">
     <button class="active" data-t="exams" onclick="homeTab('exams')">Đề thi</button>
     <button data-t="types" onclick="homeTab('types')">Theo dạng</button>
+    <button data-t="write" onclick="homeTab('write')">Viết</button>
     <button data-t="review" onclick="homeTab('review')">Ôn tập</button>
   </div>
   <section id="tab-exams"></section>
   <section id="tab-types" class="hidden"></section>
+  <section id="tab-write" class="hidden"></section>
   <section id="tab-review" class="hidden"></section>
-  <p class="src">Đề và đáp án: <a href="https://www.topik.go.kr/TWSTDY/TWSTDY0080.do" target="_blank" rel="noopener">topik.go.kr · 기출문제</a> (NIIED). “Đề luyện” là câu hỏi tự soạn theo dạng TOPIK II, không phải đề thật.<br>Nghĩa từ và ngữ pháp: phân tích hình vị tự động + từ điển soạn sẵn, có thể chưa sát nghĩa trong một số ngữ cảnh.</p>
+  <p class="src">Đề và đáp án: <a href="https://www.topik.go.kr/TWSTDY/TWSTDY0080.do" target="_blank" rel="noopener">topik.go.kr · 기출문제</a> (NIIED). Đề viết gốc: mở PDF ở topikguide.com; đáp án và bài mẫu phần Viết do trang tự soạn, không phải đáp án chính thức. “Đề luyện” là câu hỏi tự soạn theo dạng TOPIK II, không phải đề thật.<br>Nghĩa từ và ngữ pháp: phân tích hình vị tự động + từ điển soạn sẵn, có thể chưa sát nghĩa trong một số ngữ cảnh.</p>
 </main>
 
 <main class="wrap hidden" id="player"></main>
@@ -228,6 +256,7 @@ button { cursor:pointer; touch-action:manipulation; -webkit-user-select:none; us
 
 <script src="topik-exams.js"></script>
 <script src="topik-dict.js"></script>
+<script src="topik-writing.js"></script>
 <script src="grammar-data.js"></script>
 <script src="topik-grammar.js"></script>
 <script>
@@ -483,7 +512,7 @@ function examStats(no){
 }
 function homeTab(t){
   document.querySelectorAll('#homeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
-  ['exams','types','review'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==t));
+  ['exams','types','write','review'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==t));
   localStorage.setItem('topik-home-tab',t); renderHome();
 }
 function renderHome(){
@@ -495,6 +524,7 @@ function renderHome(){
       <div class="meter"><i class="ok" style="width:${s.ok*2}%"></i><i class="no" style="width:${s.no*2}%"></i></div>
       <div class="exam-stats"><span>Đã làm ${s.done}/50</span><span style="color:var(--green)">✓ ${s.ok}</span><span style="color:var(--red)">✗ ${s.no}</span></div>
       <div class="btn-row"><button class="btn" onclick="startPractice(${e.no})">📖 Luyện từng câu</button><button class="btn primary" onclick="startExam(${e.no})">⏱ Thi thử 70'</button></div>
+      ${WR[e.no]?`<button class="btn full" style="margin-top:8px" onclick="startWrite(${e.no},51)">✍️ Viết câu 51 · 52 · 53</button>`:''}
       ${s.done?`<button class="mini" style="margin-top:10px" onclick="resetExam(${e.no})">↺ Làm lại từ đầu</button>`:''}</div>`;
   }
   $('tab-exams').innerHTML=h;
@@ -506,6 +536,7 @@ function renderHome(){
     h+=`<div class="card type-item"><div class="ti-num">Câu ${t.r[0]}–${t.r[1]}</div><div class="ti-main"><div class="ti-name">${t.name}</div><div class="ti-sub">${ids.length} câu · đúng ${ok}</div></div><button class="ti-go" onclick="startType('${t.key}')">Luyện</button></div>`;
   }
   $('tab-types').innerHTML=h;
+  renderWriteHome();
   // Review
   const wrong=Object.keys(P.wrong);
   const savedFromTopik=learned.filter(w=>w.source==='TOPIK');
@@ -516,6 +547,86 @@ function renderHome(){
      <a class="btn green full" style="display:flex;align-items:center;justify-content:center;margin-top:12px;text-decoration:none" href="index.html">🃏 Mở Đã học để ôn ${savedFromTopik.length} từ</a></div>
      <div class="card hint-box"><b>Mẹo:</b> chạm vào bất kỳ từ tiếng Hàn nào để xem nghĩa. Chỗ có <b>gạch nét đứt</b> là ngữ pháp: chạm vào để xem nghĩa, ví dụ và bài học trong giáo trình Seoul 2A–4B. Trên máy tính chỉ cần rê chuột. Ở các đáp án, sau khi đã chọn thì mới tra được từ.</div>`;
   $('tab-review').innerHTML=h;
+}
+// ===================== WRITING 51–53 =====================
+function renderWriteHome(){
+  const nos=TOPIK_WRITING.map(s=>s.no).sort((a,b)=>wrOwn(a)-wrOwn(b)||(wrOwn(a)?a-b:b-a));
+  let h=`<div class="card hint-box" style="padding:12px 14px"><b>Câu 51–52</b> (10 điểm/câu): điền 2 chỗ trống. <b>Câu 53</b> (30 điểm): viết 200–300 chữ từ biểu đồ. Bài viết của bạn được lưu trên máy này; trang không tự chấm điểm, bạn so với bài mẫu.
+    <div class="wr-row">${[51,52,53].map(n=>`<button class="btn" onclick="startWriteAll(${n})">Chỉ câu ${n}<small>cả ${nos.length} đề</small></button>`).join('')}</div></div>`;
+  for(const no of nos){
+    h+=`<div class="card"><div class="exam-head"><h3>${nm(no)} · ${EX[no].year}</h3></div><div class="wr-row">${[51,52,53].map(n=>{ const d=wrState(no+'-'+n).rev; return `<button class="btn ${d?'done':''}" onclick="startWrite(${no},${n})">Câu ${n}<small>${d?'✓ đã làm':n===53?'biểu đồ':n===52?'đoạn văn':'thư, thông báo'}</small></button>`; }).join('')}</div></div>`;
+  }
+  $('tab-write').innerHTML=h+`<div class="card">${WR_TPL}</div>`;
+}
+const WR_TPL=`<details><summary style="font-weight:700;cursor:pointer;min-height:32px">📝 Khung bài mẫu và mẹo</summary><div class="wr-tpl" style="margin-top:8px">
+  <p><b>Câu 51</b>: thư, tin nhắn, thông báo → đuôi <b>-습니다</b>. Nhìn dấu câu cuối ô trống: có “?” thì viết câu hỏi.</p>
+  <p><b>Câu 52</b>: văn giải thích → đuôi <b>-(ㄴ/는)다</b>. Tìm từ nối: 왜냐하면 → -기 때문이다; -(으)려면 → -아/어야 한다; 그러나/반면 → ý trái ngược.</p>
+  <p><b>Câu 53</b>: đuôi <b>-(ㄴ/는)다</b>, không viết tiêu đề, không nêu ý kiến riêng, dùng hết số liệu.</p>
+  <p>① Mở: <b>[기관]의 조사에 따르면 [주제]은/는 [년]에 A에서 [년]에 B로 증가하였다/감소하였다.</b></p>
+  <p>② So sánh: <b>A는 …%에서 …%로 증가한 반면 B는 …로 감소하였다. / …이/가 …%로 가장 많았고 …이/가 그 뒤를 이었다.</b></p>
+  <p>③ Nguyên nhân: <b>이러한 변화의 원인은 -았/었기 때문이다. / 또한 …도 영향을 미쳤다.</b></p>
+  <p>④ Dự báo (nếu có): <b>…년에는 …에 이를 것으로 전망된다.</b></p></div></details>`;
+const WR=Object.fromEntries(TOPIK_WRITING.map(s=>[s.no,s]));
+const wrOwn=no=>EX[no].own?1:0;
+const WR_PDF=no=>`https://files.topikguide.com/test-papers/${no}${no===83?'rd':no===91?'st':no===102?'nd':'th'}-TOPIK-II-Writing-Test-Paper.pdf`;
+function wrState(id){ P.write=P.write||{}; return P.write[id]||{}; }
+function wrSet(id,k,v){ P.write=P.write||{}; (P.write[id]=P.write[id]||{})[k]=v; saveP(); }
+function startWrite(no,n){ begin({mode:'write', ids:[51,52,53].map(x=>no+'-'+x), i:n-51, title:`${nm(no)} · Viết 51–53`}); }
+function startWriteAll(n){ const nos=TOPIK_WRITING.map(s=>s.no).sort((a,b)=>wrOwn(a)-wrOwn(b)||(wrOwn(a)?a-b:b-a));
+  const ids=nos.map(no=>no+'-'+n), first=ids.findIndex(id=>!wrState(id).rev); begin({mode:'write', ids, i:Math.max(0,first), title:`Viết · Câu ${n}`}); }
+const wrNorm=s=>s.replace(/[\s.,!?·"'()]/g,'');
+// part: '' = câu tương tự trên trang, 'o' = đề gốc
+function wrInputs(id,part){ return ['㉠','㉡'].map((m,i)=>`<label class="wr-lab"><b>${m}</b><input class="wr-in" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Viết phần còn thiếu" value="${esc(wrState(id)[part+'a'+i]||'')}" oninput="wrSet('${id}','${part}a${i}',this.value)"></label>`).join('')+
+  (wrState(id)[part+'rev']?'':`<button class="btn primary full" onclick="wrReveal('${id}','${part}rev')">Xem đáp án</button>`); }
+function wrAnswers(id,part,blanks){
+  if(!wrState(id)[part+'rev']) return '';
+  const n=+id.split('-')[1];
+  return '<div style="margin-top:12px">'+blanks.map((b,i)=>{
+    const mine=(wrState(id)[part+'a'+i]||'').trim(), ok=mine&&b.ans.some(a=>wrNorm(a)===wrNorm(mine));
+    let st=''; if(mine) st= ok?'<div class="st" style="color:var(--green)">✓ Giống đáp án mẫu</div>':`<div class="st" style="color:var(--yellow)">Bạn viết: ${esc(mine)} — khác đáp án mẫu, hãy tự so lại${n===52&&/(니다|요)$/.test(wrNorm(mine))?'. Câu 52 cần đuôi -(ㄴ/는)다':n===51&&/(니다|니까|시오)$/.test(b.ans[0])&&!/(니다|니까|시오|요)$/.test(wrNorm(mine))?'. Chỗ này cần đuôi lịch sự -습니다':''}</div>`;
+    return `<div class="wr-ans">${st}<div class="a">${'㉠㉡'[i]} ${rich(b.ans[0])}</div>${b.ans.length>1?`<div class="alt">Cũng được: ${b.ans.slice(1).map(a=>rich(a)).join(' / ')}</div>`:''}<div class="y">${esc(b.why)}</div></div>`; }).join('')+'</div>';
+}
+function wrReveal(id,k){ wrSet(id,k,1); render(true); }
+function wrRedo(id){ if(!confirm('Xóa bài viết của câu này để làm lại?')) return; delete P.write[id]; saveP(); render(true); }
+function wrChart(q){
+  return q.panels.map(p=>{ if(p.table) return `<div class="chart"><h5>${rich(p.t)}</h5><table>${p.table.map(r=>`<tr>${r.map(c=>`<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    const mx=Math.max(...p.rows.map(r=>r[1])); return `<div class="chart"><h5>${rich(p.t)}</h5>${p.rows.map(r=>`<div class="bar"><span>${rich(r[0])}</span><div><i style="width:${(r[1]/mx*62).toFixed(1)}%"></i><b>${esc(r[2])}</b></div></div>`).join('')}</div>`; }).join('')+
+    q.notes.map(([k,v])=>`<div class="wr-note"><b>${k}</b>${rich(v)}</div>`).join('');
+}
+const wrLen=t=>t.replace(/\n/g,'').trim().length;
+function wrCount(t){ const n=wrLen(t), c=$('wrCnt'); c.textContent=n+' / 200–300 chữ'; c.style.color=n>=200&&n<=300?'var(--green)':n>300?'var(--red)':''; }
+function wrCheck(q,t){
+  const s=t.replace(/퍼센트|프로/g,'%').replace(/[\s,]/g,''), n=wrLen(t), miss=q.keys.filter(k=>!s.includes(k.replace(/\s/g,''))), L=[];
+  L.push([n>=200&&n<=300, `Độ dài ${n} chữ (cần 200–300, tính cả dấu cách)`]);
+  L.push([!miss.length, miss.length?`Chưa thấy: ${miss.join(', ')}`:'Đủ số liệu chính']);
+  const pol=t.match(/[가-힣]+(?:니다|세요|[아어해예]요)(?=[.!?\s]|$)/); L.push([!pol, pol?`Có đuôi nói “${pol[0]}”, cần đổi sang -(ㄴ/는)다`:'Dùng đuôi văn viết']);
+  L.push([/때문|원인|이유|영향|덕분/.test(s),'Có câu nêu nguyên nhân']);
+  if(q.notes.some(x=>x[0]==='전망')) L.push([/전망|예상|예측|것으로보인/.test(s),'Có câu dự báo (전망)']);
+  return `<div class="wr-check">${L.map(([ok,x])=>`<div>${ok?'✅':'⚠️'} ${esc(x)}</div>`).join('')}</div>`;
+}
+function renderWrite(keep){
+  const y=scrollY, id=cur.ids[cur.i], [no,n]=id.split('-').map(Number), s=WR[no], q=s[n], st=wrState(id), o=s.orig&&s.orig[n];
+  $('topSub').textContent=`${nm(no)} · Câu ${n}`;
+  let h=`<div class="q-top"><span class="q-badge">${cur.i+1}/${cur.ids.length}</span><span class="q-src">${nm(no)} (${EX[no].year}) · câu ${n} · ${n===53?30:10} điểm</span>${st.rev||st.orev?`<button class="mini" onclick="wrRedo('${id}')">↺ Làm lại</button>`:''}</div>
+    <div class="progress"><i style="width:${(cur.i+1)/cur.ids.length*100}%"></i></div>`;
+  if(n!==53){
+    if(o) h+=`<div class="wr-sec">Đề gốc kỳ ${no}</div><div class="passage"><div class="wr-vi">${esc(o.ctx)}</div><a class="btn full" style="margin-top:10px" href="${WR_PDF(no)}" target="_blank" rel="noopener">📄 Mở đề gốc (câu ${n})</a></div>${wrInputs(id,'o')}${wrAnswers(id,'o',o.blanks)}<div class="wr-sec">Câu tương tự (tự soạn)</div>`;
+    h+=`<div class="instr">Điền vào ㉠ và ㉡ cho hợp với đoạn văn.</div><div class="passage">${q.kind?`<div class="wr-kind">${esc(q.kind)}</div>`:''}<div class="reading wr-text" id="wrT">${rich(q.text)}</div><div class="passage-tools"><button class="mini" onclick="speakEl('wrT')">🔊 Đọc</button></div></div>`+wrInputs(id,'')+wrAnswers(id,'',q.blanks);
+    if(st.rev) h+=`<div class="passage"><div class="wr-kind">Dịch</div><div class="wr-vi">${esc(q.vi)}</div></div>`;
+  } else {
+    const org=q.org?`조사 기관: ${q.org}`:'';
+    h+=`<div class="instr">Viết bài 200–300 chữ về nội dung dưới đây. Không viết tiêu đề.${o||!s.orig?'':` Số liệu của đề kỳ ${no}, trình bày lại. <a href="${WR_PDF(no)}" target="_blank" rel="noopener" style="color:var(--accent1)">Mở đề gốc</a>`}</div>
+      <div class="passage"><div class="question reading">${rich(q.topic)}</div>${org?`<div class="wr-vi" style="margin-bottom:10px">${rich(org)}</div>`:''}${wrChart(q)}</div>
+      <textarea class="wr-in" id="wrA" lang="ko" spellcheck="false" placeholder="Viết bài của bạn ở đây…" oninput="wrSet('${id}','t',this.value);wrCount(this.value)">${esc(st.t||'')}</textarea>
+      <div class="wr-cnt"><span id="wrCnt"></span><span>Tự lưu</span></div>
+      <button class="btn primary full" onclick="wrReveal('${id}','rev')">${st.rev?'Kiểm tra lại':'Kiểm tra và xem bài mẫu'}</button>`;
+    if(st.rev) h+=`<div class="wr-sec">Kiểm tra nhanh</div>${(st.t||'').trim()?wrCheck(q,st.t):'<div class="wr-vi">Bạn chưa viết gì.</div>'}
+      <div class="wr-sec">Bài mẫu (${wrLen(q.ans)} chữ)</div><div class="passage"><div class="reading" id="wrT">${rich(q.ans)}</div><div class="passage-tools"><button class="mini" onclick="speakEl('wrT')">🔊 Đọc</button></div></div><div class="passage"><div class="wr-kind">Dịch</div><div class="wr-vi">${esc(q.vi)}</div></div>`;
+    h+=`<div class="card" style="margin-top:10px">${WR_TPL}</div>`;
+  }
+  $('player').innerHTML=h; $('actionbar').style.display='block'; if(n===53) wrCount(st.t||'');
+  $('prevBtn').disabled=cur.i===0; $('nextBtn').textContent=cur.i===cur.ids.length-1?'Xong ✓':'Câu sau →'; $('midBtn').textContent=`▦ ${cur.i+1}`;
+  markSaved(); scrollTo({top:keep===true?y:0});
 }
 function resetExam(no){ if(!confirm(`Xóa kết quả luyện của ${nm(no)}?`)) return; delete P.answers[no]; Object.keys(P.wrong).forEach(k=>{ if(k.startsWith(no+'-')) delete P.wrong[k]; }); saveP(); renderHome(); }
 
@@ -546,7 +657,7 @@ function exitPlayer(fromPop){
   clearInterval(timerI); cur=null; closeSheets(); hidePop();
   $('player').classList.add('hidden'); $('home').classList.remove('hidden'); $('actionbar').style.display='none'; $('navBtn').style.display='none'; $('timer').style.display='none';
   $('backBtn').setAttribute('href','index.html'); $('backBtn').onclick=null;
-  $('topTitle').textContent='Luyện đề TOPIK II · Đọc'; $('topSub').textContent='Chạm từ: xem nghĩa · gạch nét đứt: ngữ pháp';
+  $('topTitle').textContent='Luyện đề TOPIK II'; $('topSub').textContent='Chạm từ: xem nghĩa · gạch nét đứt: ngữ pháp';
   renderHome(); scrollTo(0,0);
   if(!fromPop && history.state&&history.state.p) history.back();
 }
@@ -557,7 +668,8 @@ function tick(){
   if(left<=0&&!cur.submitted){ clearInterval(timerI); toast('Hết giờ! Bài đã được nộp.',true); submitExam(true); }
 }
 function pickOf(id){ const [no,n]=id.split('-'); return cur.mode==='exam' ? cur.picks[n] : (cur.mode==='practice'?(P.answers[no]||{})[n]:cur.picks?.[id]); }
-function render(){
+function render(keep){
+  if(cur.mode==='write') return renderWrite(keep);
   const id=cur.ids[cur.i]; if(!id){ return; }
   const [no,n]=id.split('-').map(Number), q=qById(id), t=typeOf(n);
   const pick=pickOf(id), reveal = cur.mode==='exam' ? cur.submitted : pick!=null;
@@ -606,12 +718,14 @@ function choose(k){
 }
 // In "set" modes (types / wrong), answering again is allowed each session
 function go(d){
+  if(cur.mode==='write'&&d>0&&cur.i===cur.ids.length-1) return exitPlayer();
   if(d>0 && cur.i===cur.ids.length-1){ if(cur.mode==='exam'&&!cur.submitted) return submitExam(); return showSummary(); }
   cur.i=Math.min(cur.ids.length-1,Math.max(0,cur.i+d)); render();
 }
 function renderNav(){
   if(!cur) return;
   $('navTitle').textContent=`${cur.title} · ${cur.ids.length} câu`;
+  if(cur.mode==='write'){ $('navExtra').innerHTML=''; $('navGrid').innerHTML=cur.ids.map((id,i)=>{ const [no,n]=id.split('-'); return `<button class="${wrState(id).rev?'ans':''}${i===cur.i?' cur':''}" onclick="cur.i=${i};closeSheets();render()">${cur.ids[0].split('-')[0]===no&&cur.ids.length===3?n:(wrOwn(no)?'L'+no:no)}</button>`; }).join(''); return; }
   $('navGrid').innerHTML=cur.ids.map((id,i)=>{ const q=qById(id), p=pickOf(id); let c='';
     if(p!=null){ c = (cur.mode==='exam'&&!cur.submitted) ? 'ans' : (p===q.ans?'ok':'no'); }
     return `<button class="${c}${i===cur.i?' cur':''}" onclick="cur.i=${i};closeSheets();render()">${cur.mode==='set'?i+1:q.n}</button>`; }).join('');
@@ -648,9 +762,9 @@ function showSummary(score, byType){
   $('player').innerHTML=h; $('topSub').textContent='Kết quả'; scrollTo({top:0});
 }
 document.addEventListener('keydown',e=>{
-  if(!cur||e.target.tagName==='INPUT') return;
+  if(!cur||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
   if(e.key==='ArrowRight') go(1); else if(e.key==='ArrowLeft') go(-1);
-  else if('1234'.includes(e.key)&&e.key.length===1) choose(+e.key);
+  else if(cur.mode!=='write'&&'1234'.includes(e.key)&&e.key.length===1) choose(+e.key);
   else if(e.key==='Escape') closeSheets();
 });
 
