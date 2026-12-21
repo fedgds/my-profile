@@ -314,6 +314,11 @@ body::after {
 .browse-item .btn-speak-sm { background: none; border: none; cursor: pointer; font-size: 1rem; padding: 2px 4px; transition: transform 0.15s; }
 .browse-item .btn-speak-sm:hover { transform: scale(1.2); }
 .learned-groups { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; max-height: 140px; overflow-y: auto; }
+.learned-split { display: flex; gap: 4px; max-width: 320px; margin: 0 auto 12px; padding: 4px; border-radius: 14px; background: var(--card2); }
+.learned-split button { flex: 1; min-height: 40px; padding: 8px 10px; border: none; border-radius: 10px; background: transparent; color: var(--text2); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.learned-split button.active { background: var(--green); color: #fff; font-weight: 600; }
+.learned-groups[hidden], .learned-lesson-note[hidden] { display: none; }
+.learned-lesson-note { margin: -4px 0 12px; text-align: center; font-size: 0.8rem; line-height: 1.45; color: var(--text2); }
 .lg-btn { padding: 5px 10px; border: 1.5px solid var(--border); border-radius: 12px; background: transparent; color: var(--text2); cursor: pointer; font-size: 0.75rem; transition: all 0.2s; line-height: 1.25; }
 .lg-btn small { display: block; font-size: 0.62rem; opacity: 0.8; }
 .lg-btn:hover { border-color: var(--green); color: var(--text); }
@@ -1407,7 +1412,13 @@ body::before { animation: none; }
 <div class="panel" id="learnedPanel">
   <h2 style="color:var(--green);">✅ Từ đã học</h2>
   <div class="learned-stats" id="learnedStats"></div>
+  <div class="learned-split" id="learnedSplit" role="group" aria-label="Cách chia nhóm">
+    <button type="button" data-split="size" onclick="setLearnedSplit('size')">Nhóm 70 từ</button>
+    <button type="button" data-split="lesson" onclick="setLearnedSplit('lesson')">Theo bài</button>
+  </div>
+  <div class="learned-groups learned-books" id="learnedBooks" hidden></div>
   <div class="learned-groups" id="learnedGroups"></div>
+  <div class="learned-lesson-note" id="learnedLessonNote" hidden></div>
   <button class="learned-quiz-btn" id="learnedQuizBtn" onclick="startLearnedQuiz()">🧠 Quiz ôn tập từ đã học</button>
   <button class="learned-slideshow-btn" id="learnedSlideshowBtn" onclick="startLearnedSlideshow()">🃏 Lật thẻ tự động</button>
   <div class="browse-search"><input type="text" id="learnedSearch" placeholder="Tìm trong danh sách đã học..." oninput="filterLearned()"></div>
@@ -1613,6 +1624,7 @@ body::before { animation: none; }
 <div class="toast" id="toast"></div>
 
 <script src="grammar-data.js"></script>
+<script src="lesson-vocab.js"></script>
 <script>
 // ===== THEME =====
 function toggleTheme() {
@@ -1846,7 +1858,7 @@ function showSsDone() {
   box.innerHTML=`<div class="ss-done-emoji">🎉</div><div style="font-size:1.1rem;color:var(--green);font-weight:600;margin:6px 0 4px;">Xong ${learnedGroupLabel()}!</div><div style="font-size:0.85rem;color:var(--text2);margin-bottom:14px;">Đã lật hết ${ssWords.length} thẻ</div>
     <button class="learned-slideshow-btn" onclick="startLearnedSlideshow()">🔀 Lật lại nhóm này</button>
     ${ssWords.length>=4?`<button class="learned-quiz-btn" onclick="startLearnedQuiz()">🧠 Làm quiz ${learnedGroupLabel()}</button>`:''}
-    ${learnedGroup>=0&&learnedGroup<learnedGroupCount()-1?`<button class="learned-slideshow-btn" onclick="setLearnedGroup(${learnedGroup+1});startLearnedSlideshow()">➡ Sang Nhóm ${learnedGroup+2}</button>`:''}`;
+    ${learnedNextGroup()!==null?`<button class="learned-slideshow-btn" onclick="setLearnedGroup('${learnedNextGroup()}');startLearnedSlideshow()">➡ Sang ${learnedGroupName(learnedNextGroup())}</button>`:''}`;
   document.getElementById('ssTimerFill').style.width='0%';
   document.getElementById('ssProgressFill').style.width='100%';
   document.getElementById('ssPauseBtn').disabled=true;
@@ -2487,46 +2499,108 @@ function showLearnedPanel() {
   const t2=learnedWords.filter(w=>w.tier===2||w.tier==='2').length;
   const t3=learnedWords.filter(w=>w.tier===3||w.tier==='3').length;
   document.getElementById('learnedStats').innerHTML=`<span>📚 <b>${total}</b> từ</span><span style="color:var(--yellow);">T1: <b>${t1}</b></span><span style="color:var(--accent2);">T2: <b>${t2}</b></span><span style="color:var(--accent1);">T3: <b>${t3}</b></span>`;
-  if(learnedGroup>=learnedGroupCount()) learnedGroup=-1;
+  if(learnedSplit==='lesson' ? !learnedLessonWords().length : learnedGroup>=learnedGroupCount()) { learnedGroup=-1; learnedLesson=''; }
   renderLearnedGroups();
-  const n=getLearnedPool().length, label=learnedGroup<0?`${n} từ đã học`:learnedGroupLabel();
+  const n=getLearnedPool().length, label=learnedIsAll()?`${n} từ đã học`:learnedGroupLabel();
   document.getElementById('learnedQuizBtn').disabled = n < 4;
   document.getElementById('learnedQuizBtn').textContent = n < 4 ? `🧠 Cần ≥4 từ để quiz (${n}/4)` : `🧠 Quiz ôn tập · ${label}`;
   document.getElementById('learnedSlideshowBtn').disabled = n < 1;
   document.getElementById('learnedSlideshowBtn').textContent = `🃏 Lật thẻ tự động · ${label}`;
   filterLearned();
 }
-// ===== LEARNED GROUPS (70 từ / nhóm, theo thứ tự thêm vào) =====
+// ===== LEARNED GROUPS: 70 từ / nhóm theo thứ tự thêm vào, hoặc theo bài trong sách =====
 const LEARNED_GROUP_SIZE = 70;
 let learnedGroup = parseInt(localStorage.getItem('korean-learned-group') ?? '-1', 10);
 if(isNaN(learnedGroup)) learnedGroup = -1;
+let learnedSplit = localStorage.getItem('korean-learned-split') === 'lesson' ? 'lesson' : 'size';
+let learnedLesson = localStorage.getItem('korean-learned-lesson') || ''; // '' tất cả · '2A' cả quyển · '2A-1' một bài · 'none' chưa xếp bài
+const LESSON_KEYS = Object.keys(LESSON_VOCAB);
+const LESSON_BOOKS = [...new Set(LESSON_KEYS.map(k=>k.split('-')[0]))];
+const lessonIndex = new Map(), lessonPhraseIndex = new Map();
+LESSON_KEYS.forEach(k=>LESSON_VOCAB[k].split(' ').forEach(w=>{ if(!lessonIndex.has(w)) lessonIndex.set(w,[]); lessonIndex.get(w).push(k); }));
+Object.keys(LESSON_PHRASE).forEach(k=>LESSON_PHRASE[k].split(' ').forEach(w=>lessonPhraseIndex.set(w,[k])));
+// Các bài có từ này: đúng từ → bỏ/thêm 하다 (예약 ↔ 예약하다) → danh từ nằm trong cụm (고장 ← 고장이 나다)
+function lessonsOf(word) {
+  const w = word.replace(/\s+/g,'');
+  if(lessonIndex.has(w)) return lessonIndex.get(w);
+  if(w.length>3 && w.endsWith('하다') && lessonIndex.has(w.slice(0,-2))) return lessonIndex.get(w.slice(0,-2));
+  if(lessonIndex.has(w+'하다')) return lessonIndex.get(w+'하다').slice(0,1);
+  return lessonPhraseIndex.get(w) || [];
+}
+function inLesson(word, key) {
+  const ls = lessonsOf(word);
+  if(key === 'none') return !ls.length;
+  return key.includes('-') ? ls.includes(key) : ls.some(l=>l.startsWith(key+'-'));
+}
 function learnedSorted() { return [...learnedWords].sort((a,b)=>(a.learnedAt||'').localeCompare(b.learnedAt||'')); }
 function learnedGroupCount() { return Math.ceil(learnedWords.length / LEARNED_GROUP_SIZE); }
+function learnedLessonWords(key = learnedLesson) { const s = learnedSorted(); return key ? s.filter(w=>inLesson(w.word,key)) : s; }
+function learnedIsAll() { return learnedSplit==='lesson' ? !learnedLesson : learnedGroup<0; }
 function getLearnedPool() {
+  if(learnedSplit === 'lesson') return learnedLessonWords();
   const s = learnedSorted();
   if(learnedGroup < 0 || learnedGroup >= learnedGroupCount()) return s;
   return s.slice(learnedGroup*LEARNED_GROUP_SIZE, (learnedGroup+1)*LEARNED_GROUP_SIZE);
 }
-function learnedGroupLabel(g = learnedGroup) {
-  if(g < 0) return `Tất cả ${learnedWords.length} từ`;
+function learnedGroupName(g) {
+  if(learnedSplit !== 'lesson') return `Nhóm ${+g+1}`;
+  if(g === 'none') return 'Chưa xếp bài';
+  return g.includes('-') ? g.replace('-',' bài ') : `Quyển ${g}`;
+}
+function learnedGroupLabel(g = learnedSplit==='lesson' ? learnedLesson : learnedGroup) {
+  if(learnedSplit === 'lesson' ? !g : g < 0) return `Tất cả ${learnedWords.length} từ`;
+  if(learnedSplit === 'lesson') return `${learnedGroupName(g)} (${learnedLessonWords(g).length} từ)`;
   const from = g*LEARNED_GROUP_SIZE + 1, to = Math.min((g+1)*LEARNED_GROUP_SIZE, learnedWords.length);
   return `Nhóm ${g+1} (từ ${from}–${to})`;
 }
+// Nhóm kế tiếp có từ để lật tiếp, hoặc null
+function learnedNextGroup() {
+  if(learnedSplit !== 'lesson') return learnedGroup>=0 && learnedGroup<learnedGroupCount()-1 ? learnedGroup+1 : null;
+  const list = learnedLesson.includes('-') ? LESSON_KEYS : LESSON_BOOKS, i = list.indexOf(learnedLesson);
+  return i<0 ? null : list.slice(i+1).find(k=>learnedLessonWords(k).length) ?? null;
+}
 function setLearnedGroup(g) {
-  learnedGroup = g; localStorage.setItem('korean-learned-group', String(g));
+  if(learnedSplit === 'lesson') { learnedLesson = g; localStorage.setItem('korean-learned-lesson', g); }
+  else { learnedGroup = +g; localStorage.setItem('korean-learned-group', String(g)); }
   learnedSelected.clear(); document.getElementById('learnedSearch').value = '';
   showLearnedPanel();
 }
+function setLearnedSplit(mode) {
+  learnedSplit = mode; localStorage.setItem('korean-learned-split', mode);
+  learnedSelected.clear();
+  showLearnedPanel();
+}
+function learnedGroupBtn(g, name, words, active, small) {
+  const known = words.filter(w=>getSRS(w.word).level>=3).length;
+  return `<button class="lg-btn ${active?'active':''} ${words.length&&known===words.length?'done':''}" aria-pressed="${active}" onclick="setLearnedGroup('${g}')" title="${name} · đã nhớ ${known}/${words.length}">${name}<small>${small||`✓ ${known}/${words.length}`}</small></button>`;
+}
 function renderLearnedGroups() {
-  const count = learnedGroupCount(), s = learnedSorted();
-  if(count <= 1) { document.getElementById('learnedGroups').innerHTML = ''; return; }
-  let h = `<button class="lg-btn ${learnedGroup<0?'active':''}" onclick="setLearnedGroup(-1)">Tất cả<small>${learnedWords.length} từ</small></button>`;
-  for(let g=0; g<count; g++) {
-    const words = s.slice(g*LEARNED_GROUP_SIZE, (g+1)*LEARNED_GROUP_SIZE);
-    const known = words.filter(w=>getSRS(w.word).level>=3).length;
-    h += `<button class="lg-btn ${learnedGroup===g?'active':''} ${known===words.length?'done':''}" onclick="setLearnedGroup(${g})" title="${learnedGroupLabel(g)} · đã nhớ ${known}/${words.length}">Nhóm ${g+1}<small>✓ ${known}/${words.length}</small></button>`;
+  const s = learnedSorted(), lessonMode = learnedSplit === 'lesson';
+  const box = document.getElementById('learnedGroups'), books = document.getElementById('learnedBooks'), note = document.getElementById('learnedLessonNote');
+  document.getElementById('learnedSplit').style.display = s.length ? '' : 'none';
+  document.querySelectorAll('#learnedSplit button').forEach(b=>{ const on=b.dataset.split===learnedSplit; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+  let h = '', hb = '', text = '';
+  const all = learnedGroupBtn(lessonMode?'':-1, 'Tất cả', s, learnedIsAll(), `${s.length} từ`);
+  if(lessonMode && s.length) {
+    const book = learnedLesson.split('-')[0];
+    hb = all;
+    LESSON_BOOKS.forEach(b=>{ const ws=learnedLessonWords(b); if(ws.length) hb += learnedGroupBtn(b, b, ws, book===b, `${ws.length} từ`); });
+    const none = learnedLessonWords('none');
+    if(none.length) hb += learnedGroupBtn('none', 'Chưa xếp bài', none, book==='none', `${none.length} từ`);
+    if(LESSON_BOOKS.includes(book)) {
+      h = learnedGroupBtn(book, 'Cả quyển', learnedLessonWords(book), learnedLesson===book);
+      LESSON_KEYS.filter(k=>k.startsWith(book+'-')).forEach(k=>{ const ws=learnedLessonWords(k); if(ws.length) h += learnedGroupBtn(k, `Bài ${k.split('-')[1]}`, ws, learnedLesson===k); });
+      const [b,n] = learnedLesson.split('-'), title = n && typeof GRAMMAR_LESSONS!=='undefined' && GRAMMAR_LESSONS[b]?.[n];
+      if(title) text = `${b} bài ${n}: ${title}`;
+    } else if(book==='none') text = 'Các từ không có trong bảng từ của sách 1B–4B (từ 1A hoặc từ ngoài sách).';
+    else text = 'Chọn quyển để xem từng bài.';
+  } else if(!lessonMode && learnedGroupCount() > 1) {
+    h = all;
+    for(let g=0; g<learnedGroupCount(); g++) h += learnedGroupBtn(g, `Nhóm ${g+1}`, s.slice(g*LEARNED_GROUP_SIZE,(g+1)*LEARNED_GROUP_SIZE), learnedGroup===g);
   }
-  document.getElementById('learnedGroups').innerHTML = h;
+  box.innerHTML = h; box.hidden = !h; books.innerHTML = hb; books.hidden = !hb; note.textContent = text; note.hidden = !text;
+  // Kéo nút đang chọn vào tầm nhìn của hàng cuộn ngang
+  [box, books].forEach(r=>{ const a=r.querySelector('.active'); if(a) r.scrollLeft = a.offsetLeft - r.offsetLeft - (r.clientWidth-a.offsetWidth)/2; });
 }
 function learnedToFull(lw) {
   return getAllVocabWords().find(v=>v.word===lw.word) || {word:lw.word,romanization:lw.romanization||'',meaning_vi:lw.meaning_vi||'',pos:lw.pos||'명사',tier:lw.tier||1};
@@ -2535,7 +2609,7 @@ function filterLearned() {
   const q = (document.getElementById('learnedSearch').value||'').trim().toLowerCase();
   let pool = getLearnedPool();
   if(q) pool = pool.filter(w=>w.word.toLowerCase().includes(q)||(w.romanization||'').toLowerCase().includes(q)||(w.meaning_vi||'').toLowerCase().includes(q));
-  if(learnedGroup < 0) pool.sort((a,b)=>(b.learnedAt||'').localeCompare(a.learnedAt||'')); // newest first; groups keep their own order
+  if(learnedIsAll()) pool.sort((a,b)=>(b.learnedAt||'').localeCompare(a.learnedAt||'')); // newest first; groups keep their own order
   document.getElementById('learnedCount').textContent=`${pool.length} từ`;
   learnedVisible = pool.map(w=>w.word);
   renderLearnedList(pool);
