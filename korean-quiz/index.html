@@ -280,6 +280,47 @@ body::after {
 .srs-learning { background: var(--red); color: #fff; }
 .srs-review { background: var(--yellow); color: #0f0f1a; }
 .srs-known { background: var(--green); color: #fff; }
+/* Thanh mức nhớ + hiệu ứng lên bậc trong quiz Đã học */
+.srs-track { position: relative; display: grid; grid-template-columns: repeat(4,1fr); max-width: 320px; margin: 10px auto 6px; }
+.srs-track[hidden] { display: none; }
+.srs-track::before, .srs-track i { content: ''; position: absolute; left: 12.5%; top: 14px; height: 4px; border-radius: 2px; }
+.srs-track::before { right: 12.5%; background: var(--border); }
+.srs-track i { width: calc(75% * var(--p)); background: linear-gradient(90deg, var(--red), var(--yellow), var(--green)); transition: width .6s cubic-bezier(.2,.9,.3,1.2); }
+.srs-track div { position: relative; font-size: 0.7rem; color: var(--text2); }
+.srs-track b { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 auto 3px; border-radius: 50%; background: var(--card); border: 2px solid var(--border); font-size: 0.95rem; font-weight: 400; filter: grayscale(1); transition: border-color .4s, filter .4s; }
+.srs-track .on b { filter: none; border-color: var(--green); }
+.srs-track .cur { color: var(--text); font-weight: 600; }
+.srs-track .cur b { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 28%, transparent); }
+.lvup { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.lvup .box { position: absolute; left: 50%; top: var(--y); width: min(290px, 82vw); margin-left: calc(min(290px, 82vw) / -2); padding: 16px 14px; border-radius: 22px; text-align: center; background: var(--card); border: 2px solid var(--c); box-shadow: 0 14px 44px rgba(0,0,0,.45), 0 0 34px color-mix(in srgb, var(--c) 45%, transparent); translate: 0 -50%; }
+.lvup .ic { font-size: 3rem; line-height: 1.15; }
+.lvup .wd { font-size: 1.35rem; font-weight: 700; color: var(--text); word-break: keep-all; }
+.lvup .st { margin-top: 4px; font-size: 0.95rem; font-weight: 700; color: var(--c); }
+.lvup .ms { margin-top: 3px; font-size: 0.82rem; color: var(--text2); }
+.lvup .p { position: absolute; left: var(--x); top: var(--t); font-size: var(--s); opacity: 0; will-change: transform, opacity; }
+.lvup.out { opacity: 0; transition: opacity .3s; }
+/* 1. Mới → Đang học: nảy mầm, lá bay lên */
+.lvup.s1 { --c: #55c57a; } .lvup.s1 .box { transform-origin: 50% 100%; animation: lv-sprout .6s cubic-bezier(.2,1.5,.4,1) both; }
+.lvup.s1 .p { animation: lv-rise 1.5s ease-out var(--d) both; }
+@keyframes lv-sprout { from { transform: scale(.7,0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lv-rise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--dx), -46vh) rotate(var(--r)); opacity: 0; } }
+/* 2. Đang học → Ôn: thẻ lật mở, vòng sóng, cánh hoa rơi */
+.lvup.s2 { --c: #fd79a8; } .lvup.s2 .box { animation: lv-flip .8s cubic-bezier(.2,.8,.3,1.1) both; }
+.lvup.s2 .ring { position: absolute; left: 50%; top: var(--y); width: 220px; height: 220px; margin: -110px; border-radius: 50%; border: 5px solid var(--c); opacity: 0; animation: lv-ring 1.2s ease-out both; }
+.lvup.s2 .ring + .ring { animation-delay: .22s; }
+.lvup.s2 .p { animation: lv-fall 2.1s linear var(--d) both; }
+@keyframes lv-flip { from { transform: perspective(700px) rotateY(-180deg) scale(.6); opacity: 0; } to { transform: perspective(700px); opacity: 1; } }
+@keyframes lv-ring { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes lv-fall { 0% { transform: translateY(0) rotate(0); opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: 0; } }
+/* 3. Ôn → Thuộc: cúp rơi xuống, tia sáng, pháo giấy */
+.lvup.s3 { --c: #fdcb6e; background: rgba(8,8,18,.62); animation: lv-dim .3s both; } .lvup.s3 .box { animation: lv-drop .75s cubic-bezier(.3,1.5,.5,1) both; }
+.lvup.s3 .rays { position: absolute; left: 50%; top: var(--y); width: 180vmax; height: 180vmax; margin: -90vmax; background: repeating-conic-gradient(rgba(253,203,110,.2) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 48%); mask: radial-gradient(circle, #000 8%, transparent 48%); animation: lv-spin 14s linear both; }
+.lvup.s3 .p { width: 9px; height: 14px; border-radius: 2px; background: var(--k); animation: lv-burst 1.9s cubic-bezier(.15,.7,.4,1) var(--d) both; }
+@keyframes lv-dim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lv-drop { 0% { transform: translateY(-70vh) scale(1.25); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes lv-spin { to { transform: rotate(120deg); } }
+@keyframes lv-burst { 0% { transform: none; opacity: 1; } 45% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) / 2)); opacity: 1; } 100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 55vh)) rotate(var(--r)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lvup .p, .lvup .ring, .lvup .rays { display: none; } .lvup .box { animation: none !important; } .srs-track i { transition: none; } }
 
 /* Browse & Learned */
 .browse-search { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -1368,6 +1409,7 @@ body::before { animation: none; }
 <div class="quiz-card" id="quizCard">
   <div class="character" id="character">ㄱ</div>
   <div class="sub-info" id="subInfo"></div>
+  <div class="srs-track" id="srsTrack" hidden></div>
   <button class="sound-btn" id="soundBtn" onclick="speakCurrent()">🔊</button>
   <div class="hint" id="hint"></div>
   <div class="options" id="options"></div>
@@ -1676,6 +1718,50 @@ function updateSRS(word, correct) {
   s.next = now + (intervals[s.level] || 604800000);
   srsData[word] = s; saveSRS();
 }
+// Bậc nhớ: Mới (0) → Đang học (1–2) → Ôn (3–4) → Thuộc (5)
+const SRS_STAGES = [['🌰','Mới'],['🌱','Đang học'],['🌸','Ôn'],['🏆','Thuộc']];
+const srsStage = level => level===0 ? 0 : level<=2 ? 1 : level<=4 ? 2 : 3;
+// Vị trí trên thanh: 0, 1/3, (giữa), 2/3, (giữa), 1
+const SRS_POS = [0, 1/3, 1/2, 2/3, 5/6, 1];
+function renderSrsTrack(word) {
+  const el=document.getElementById('srsTrack'), level=getSRS(word).level, st=srsStage(level);
+  if(!el.firstChild || el.hidden) el.innerHTML='<i></i>'+SRS_STAGES.map(([ic,n])=>`<div><b>${ic}</b>${n}</div>`).join('');
+  el.hidden=false; el.setAttribute('role','img'); el.setAttribute('aria-label',`Mức nhớ: ${SRS_STAGES[st][1]}`);
+  el.querySelector('i').style.setProperty('--p', SRS_POS[level]);
+  el.querySelectorAll('div').forEach((d,i)=>{ d.classList.toggle('on',i<=st); d.classList.toggle('cur',i===st); });
+}
+const LEVEL_UP = [null,
+  {ms:1500, vib:[20],             notes:[[523,0],[784,.1]],                                         say:['Từ mới đã nảy mầm!','Khởi đầu tốt!','Gặp rồi là quen!']},
+  {ms:2100, vib:[25,50,25],       notes:[[587,0],[740,.1],[880,.2],[1175,.32]],                     say:['Bạn nhớ từ này rồi đấy!','Từ này đang nở hoa!','Sắp thuộc rồi, cố lên!']},
+  {ms:2900, vib:[40,60,40,60,90], notes:[[523,0],[659,.12],[784,.24],[1047,.36],[1319,.52],[1568,.52]], say:['Bạn đã thuộc hẳn từ này!','Từ này là của bạn rồi!','Quá đỉnh, thêm một từ đã thuộc!']}];
+let lvTimer=null, lvAudio=null;
+function hideLevelUp() { clearTimeout(lvTimer); document.querySelectorAll('.lvup').forEach(e=>e.remove()); }
+function levelUpSound(notes) {
+  if(!document.getElementById('autoSound').checked) return;
+  try {
+    lvAudio=lvAudio||new (window.AudioContext||window.webkitAudioContext)(); if(lvAudio.state==='suspended') lvAudio.resume();
+    notes.forEach(([f,at])=>{ const t=lvAudio.currentTime+at, o=lvAudio.createOscillator(), g=lvAudio.createGain(); o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(lvAudio.destination);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.45); o.start(t); o.stop(t+0.5); });
+  } catch(e) {}
+}
+// Hiệu ứng khi từ lên bậc st (1–3); trả về thời gian hiện (ms)
+function showLevelUp(word, st) {
+  hideLevelUp();
+  const L=LEVEL_UP[st], R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const rc=document.getElementById('character').getBoundingClientRect(), y=Math.min(innerHeight-220, Math.max(170, rc.top+rc.height/2));
+  let fx='';
+  const p=(css,txt='')=>{ fx+=`<span class="p" style="${css}">${txt}</span>`; };
+  if(st===1) for(let i=0;i<14;i++) p(`--x:${R(8,90)}%;--t:${y+R(20,140)}px;--s:${R(16,28)}px;--d:${R(0,.35)}s;--dx:${R(-40,40)}px;--r:${R(-200,200)}deg`, pick(['🍃','🌿','🍀']));
+  if(st===2) { fx='<span class="ring"></span><span class="ring"></span>'; for(let i=0;i<24;i++) p(`--x:${R(0,96)}%;--t:-40px;--s:${R(15,27)}px;--d:${R(0,.7)}s;--dx:${R(-70,70)}px;--r:${R(-360,360)}deg`, pick(['🌸','🌸','💮','✨'])); }
+  if(st===3) { fx='<span class="rays"></span>'; for(let i=0;i<60;i++) { const a=R(0,Math.PI*2), d=R(90,Math.min(innerWidth,520)*.62); p(`--x:50%;--t:${y}px;--k:${pick(['#fdcb6e','#fd79a8','#6c5ce7','#00b894','#74b9ff','#e17055'])};--d:${R(.3,.5)}s;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-60}px;--r:${R(-900,900)}deg`); } }
+  const el=document.createElement('div'); el.className='lvup s'+st; el.style.setProperty('--y',y+'px'); el.setAttribute('role','status');
+  el.innerHTML=fx+`<div class="box"><div class="ic">${SRS_STAGES[st][0]}</div><div class="wd"></div><div class="st">${SRS_STAGES[st-1][1]} → ${SRS_STAGES[st][1]}</div><div class="ms">${pick(L.say)}</div></div>`;
+  el.querySelector('.wd').textContent=word;
+  document.body.appendChild(el);
+  levelUpSound(L.notes); if(navigator.vibrate) navigator.vibrate(L.vib);
+  lvTimer=setTimeout(()=>{ el.classList.add('out'); lvTimer=setTimeout(hideLevelUp,320); }, L.ms);
+  return L.ms;
+}
 function getSRSDueWords(pool) {
   const now = Date.now();
   return pool.filter(w => { const s = getSRS(w.word); return s.level === 0 || s.next <= now; });
@@ -1744,7 +1830,7 @@ function randomPraise() { const p=['Đúng rồi! 🎉','Chính xác! ✨','Gi�
 function calcSimilarity(a,b) { if(a===b)return 1; const la=a.length,lb=b.length; if(!la||!lb)return 0; const m=[]; for(let i=0;i<=la;i++)m[i]=[i]; for(let j=0;j<=lb;j++)m[0][j]=j; for(let i=1;i<=la;i++)for(let j=1;j<=lb;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return 1-m[la][lb]/Math.max(la,lb); }
 function showEl(id) { const e=document.getElementById(id); if(!e)return; e.style.display=['statsBar','tierFilter'].includes(id)?'flex':'block'; }
 function hideEl(id) { const e=document.getElementById(id); if(e) e.style.display='none'; }
-function hideAllPanels() { ['quizCard','addWordPanel','pronunPanel','flashcardPanel','dailyPanel','statsPanel','patchimPanel','browsePanel','learnedPanel','grammarPanel','slideshowPanel','towerPanel'].forEach(hideEl); }
+function hideAllPanels() { hideLevelUp(); document.getElementById('srsTrack').hidden=true; ['quizCard','addWordPanel','pronunPanel','flashcardPanel','dailyPanel','statsPanel','patchimPanel','browsePanel','learnedPanel','grammarPanel','slideshowPanel','towerPanel'].forEach(hideEl); }
 function updateUIStats() { document.getElementById('qNum').textContent=stats.total; document.getElementById('correctCount').textContent=stats.correct; document.getElementById('wrongCount').textContent=stats.wrong; document.getElementById('streakCount').textContent=stats.streak; }
 function updateProgress() { const total=isVocabQuiz?getVocabByTier(vocabTier).length:(HD[currentCategory]?.items.length||1); const pct=total>0?Math.min((stats.correct/total)*100,100):0; document.getElementById('progressFill').style.width=pct+'%'; const acc=stats.total>0?Math.round((stats.correct/stats.total)*100):0; document.getElementById('progressText').textContent=`Độ chính xác: ${acc}% · Streak: ${stats.maxStreak}`; }
 function clearTimer() { if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=null;} }
@@ -3004,7 +3090,7 @@ function setLearnedMode(m) {
   mode=m; document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
   stats={correct:0,wrong:0,streak:0,maxStreak:0,total:0}; wrongItems=[]; updateUIStats(); nextLearnedQuizQuestion();
 }
-function exitLearnedQuiz() { currentView='learned'; isVocabQuiz=false; renderTabs(); showLearnedPanel(); }
+function exitLearnedQuiz() { clearTimer(); currentView='learned'; isVocabQuiz=false; renderTabs(); showLearnedPanel(); }
 function nextLearnedQuizQuestion() {
   clearTimer(); answered=false; document.getElementById('feedback').textContent=''; document.getElementById('feedback').className='feedback';
   const pool=items; if(pool.length<4)return;
@@ -3022,6 +3108,7 @@ function nextLearnedQuizQuestion() {
   if(mode==='kor-to-vi'||mode==='char-to-rom') { let badge=''; const s=getSRS(currentItem.word); if(s.level===0)badge='<span class="srs-badge srs-new">Mới</span>'; else if(s.level<=2)badge='<span class="srs-badge srs-learning">Đang học</span>'; else if(s.level<=4)badge='<span class="srs-badge srs-review">Ôn</span>'; else badge='<span class="srs-badge srs-known">Thuộc</span>'; si.innerHTML=currentItem.pos+badge; }
   else si.textContent='';
   document.getElementById('hint').textContent='';
+  hideLevelUp(); renderSrsTrack(currentItem.word);
   renderOptions(optionsList, selectLearnedQuizAnswer); updateProgress();
 }
 function selectLearnedQuizAnswer(sel,btn) {
@@ -3031,8 +3118,11 @@ function selectLearnedQuizAnswer(sel,btn) {
   else{stats.wrong++;stats.streak=0;btn.classList.add('wrong-answer');fb.textContent=`${currentItem.word} (${currentItem.romanization}) = ${currentItem.meaning_vi}`;fb.className='feedback wrong-fb';if(!wrongItems.includes(currentItem))wrongItems.push(currentItem);}
   document.getElementById('hint').textContent=`${currentItem.word} · ${currentItem.romanization} · ${currentItem.meaning_vi}`;
   if(document.getElementById('autoSound').checked)speak(currentItem.word);
+  const before=srsStage(getSRS(currentItem.word).level);
   updateSRS(currentItem.word,ok); recordAnswer(ok); updateUIStats(); updateProgress();
-  autoNextTimer=setTimeout(()=>{if(answered)nextLearnedQuizQuestion();},1800);
+  const after=srsStage(getSRS(currentItem.word).level); renderSrsTrack(currentItem.word);
+  const wait=after>before ? showLevelUp(currentItem.word,after)+700 : 1800; // chờ hiệu ứng xong, còn kịp xem đáp án
+  autoNextTimer=setTimeout(()=>{if(answered)nextLearnedQuizQuestion();},wait);
 }
 
 // ===== KEYBOARD =====
